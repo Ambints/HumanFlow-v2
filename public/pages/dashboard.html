@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HumanFlow - HR Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon" id="companyLogo">HF</div>
+                    <div>
+                        <h1 class="logo" id="companyTitle">HumanFlow</h1>
+                        <p class="logo-subtitle">HR Management</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="menu">
+                <button class="menu-item active" data-tab="dashboard">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-label">Tableau de bord</span>
+                </button>
+                <button class="menu-item" data-tab="employees">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-label">Employés</span>
+                </button>
+                <button class="menu-item" data-tab="recruitment">
+                    <span class="menu-icon">📋</span>
+                    <span class="menu-label">Recrutement</span>
+                </button>
+                <button class="menu-item" data-tab="leaves">
+                    <span class="menu-icon">🏖️</span>
+                    <span class="menu-label">Congés</span>
+                </button>
+                <button class="menu-item" data-tab="performance">
+                    <span class="menu-icon">📈</span>
+                    <span class="menu-label">Performance</span>
+                </button>
+                <button class="menu-item" data-tab="payroll">
+                    <span class="menu-icon">💰</span>
+                    <span class="menu-label">Paie</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar" id="userAvatar"></div>
+                    <div>
+                        <p class="user-name" id="userName"></p>
+                        <p class="user-role" id="userRole"></p>
+                        <p class="company-name" id="companyName"></p>
+                    </div>
+                </div>
+                
+                <div class="theme-toggle-container">
+                    <span class="theme-toggle-label">Mode sombre</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- Bouton menu mobile -->
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h2 id="welcomeMessage"></h2>
+                    <p class="date-display" id="currentDate"></p>
+                </div>
+                <div class="header-right">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Rechercher...">
+                    </div>
+                    <button class="icon-btn notification">
+                        🔔 <span class="badge">3</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Contenu du dashboard -->
+            <div class="dashboard-content">
+                <!-- Cartes de statistiques -->
+                <section class="stats-grid" id="statsGrid">
+                    <!-- Les cartes seront générées par JavaScript -->
+                </section>
+                
+                <!-- Graphiques -->
+                <section class="charts-row">
+                    <div class="chart-wrapper">
+                        <div class="chart-container card-hover" id="departmentChart">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Répartition / Département</h3>
+                                <button class="chart-menu">•••</button>
+                            </div>
+                            <div class="chart" id="departmentChartBars">
+                                <!-- Les barres seront générées par JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div class="chart-container card-hover" id="growthChart">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Évolution Effectifs</h3>
+                                <button class="chart-menu">•••</button>
+                            </div>
+                            <div class="chart" id="growthChartBars">
+                                <!-- Les barres seront générées par JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Employés récents et demandes -->
+                <section class="bottom-row">
+                    <div class="recent-employees card-hover" id="recentEmployees">
+                        <div class="section-header">
+                            <h3>Nouveaux talents</h3>
+                            <button class="btn-text">Voir tout</button>
+                        </div>
+                        <div class="employees-list" id="employeesList">
+                            <!-- Les employés seront générés par JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="leave-requests card-hover" id="leaveRequests">
+                        <div class="section-header">
+                            <h3>Demandes en attente</h3>
+                            <button class="btn-text">Voir tout</button>
+                        </div>
+                        <div class="requests-list" id="requestsList">
+                            <!-- Les demandes seront générées par JavaScript -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

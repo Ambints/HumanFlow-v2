@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HumanFlow - Solution de Gestion RH Innovante</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="light-mode">
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <h1>Human<span>Flow</span></h1>
+                </div>
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#accueil" class="nav-link">Accueil</a></li>
+                    <li><a href="#fonctionnalites" class="nav-link">Fonctionnalités</a></li>
+                    <li><a href="#tarifs" class="nav-link">Tarifs</a></li>
+                    <li><a href="#apropos" class="nav-link">À propos</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="theme-switcher">
+                    <button id="theme-toggle" class="theme-toggle-btn" aria-label="Basculer entre mode clair et sombre">
+                        <span class="theme-icon light-icon">
+                            <i class="fas fa-sun"></i>
+                        </span>
+                        <span class="theme-icon dark-icon">
+                            <i class="fas fa-moon"></i>
+                        </span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Section Hero -->
+    <section class="hero" id="accueil">
+        <div class="hero-bg-animation"></div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text fade-in-up">
+                    <h2>Simplifiez votre gestion RH avec HumanFlow</h2>
+                    <p>Une plateforme tout-en-un pour gérer vos employés, les congés, les paies et bien plus encore. Optimisez vos processus RH et concentrez-vous sur ce qui compte vraiment.</p>
+                    <div class="hero-buttons">
+                        <a href="pages/Login.html" class="primary-btn pulse-animation">
+                            <span>Connectez-vous maintenant</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a> 
+                    </div>
+                </div>
+                <div class="hero-image fade-in-right">
+                    <div class="image-placeholder">
+                        <div class="floating-card card-1">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="floating-card card-2">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="floating-card card-3">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="hero-main-visual">
+                            <i class="fas fa-laptop-code"></i>
+                            <p>Interface HumanFlow</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="mouse">
+                <div class="wheel"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Fonctionnalités -->
+    <section class="features" id="fonctionnalites">
+        <div class="container">
+            <div class="section-title fade-in-up">
+                <h2>Fonctionnalités principales</h2>
+                <p>Découvrez comment HumanFlow peut transformer votre gestion des ressources humaines</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card fade-in-up" style="animation-delay: 0.1s">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Gestion des employés</h3>
+                    <p>Centralisez toutes les informations de vos collaborateurs dans une base de données sécurisée et accessible.</p>
+                </div>
+                <div class="feature-card fade-in-up" style="animation-delay: 0.2s">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h3>Gestion des congés</h3>
+                    <p>Simplifiez la gestion des absences avec un système de demande et d'approbation entièrement digitalisé.</p>
+                </div>
+                <div class="feature-card fade-in-up" style="animation-delay: 0.3s">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <h3>Paie automatisée</h3>
+                    <p>Générez les bulletins de paie en quelques clics et respectez toutes les obligations légales.</p>
+                </div>
+                <div class="feature-card fade-in-up" style="animation-delay: 0.4s">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Tableaux de bord</h3>
+                    <p>Visualisez vos indicateurs RH clés et prenez des décisions éclairées grâce à nos rapports détaillés.</p>
+                </div>
+                <div class="feature-card fade-in-up" style="animation-delay: 0.5s">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <h3>Recrutement</h3>
+                    <p>Optimisez votre processus de recrutement du dépôt de l'offre à l'intégration du nouvel employé.</p>
+                </div>
+                <div class="feature-card fade-in-up" style="animation-delay: 0.6s">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Sécurité des données</h3>
+                    <p>Vos données sont protégées avec les normes de sécurité les plus strictes et hébergées en France.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Avantages -->
+    <section class="benefits">
+        <div class="container">
+            <div class="benefits-content">
+                <div class="benefits-text fade-in-left">
+                    <h2>Pourquoi choisir HumanFlow ?</h2>
+                    <p>Notre solution a été conçue pour répondre aux besoins spécifiques des professionnels RH, quelle que soit la taille de votre entreprise.</p>
+                    <ul class="benefits-list">
+                        <li class="benefit-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Gain de temps significatif</h4>
+                                <p>Automatisez vos tâches répétitives et gagnez jusqu'à 8 heures par semaine.</p>
+                            </div>
+                        </li>
+                        <li class="benefit-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Conforme à la législation</h4>
+                                <p>Mises à jour automatiques pour rester conforme aux dernières réglementations.</p>
+                            </div>
+                        </li>
+                        <li class="benefit-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Interface intuitive</h4>
+                                <p>Une prise en main immédiate, même pour les moins technophiles.</p>
+                            </div>
+                        </li>
+                        <li class="benefit-item">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <h4>Support réactif</h4>
+                                <p>Notre équipe d'experts vous accompagne dans votre transition digitale.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="benefits-image fade-in-right">
+                    <div class="image-placeholder">
+                        <div class="stats-card stat-1">
+                            <i class="fas fa-clock"></i>
+                            <h3>8h</h3>
+                            <p>Économisées/semaine</p>
+                        </div>
+                        <div class="stats-card stat-2">
+                            <i class="fas fa-users"></i>
+                            <h3>500+</h3>
+                            <p>Entreprises clientes</p>
+                        </div>
+                        <div class="stats-card stat-3">
+                            <i class="fas fa-star"></i>
+                            <h3>4.9/5</h3>
+                            <p>Satisfaction client</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content fade-in-up">
+                <h2>Prêt à transformer votre gestion RH ?</h2>
+                <p>Rejoignez les centaines d'entreprises qui font confiance à HumanFlow pour simplifier leurs processus RH.</p>
+                <a href="pages/create-account.html" class="primary-btn cta-btn">
+                    <span>Commencer maintenant</span>
+                    <i class="fas fa-rocket"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column fade-in-up" style="animation-delay: 0.1s">
+                    <h3>HumanFlow</h3>
+                    <p class="footer-description">La solution de gestion RH moderne et intuitive pour les entreprises de toutes tailles.</p>
+                </div>
+                <div class="footer-column fade-in-up" style="animation-delay: 0.2s">
+                    <h3>Produit</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Fonctionnalités</a></li>
+                        <li><a href="#">Tarifs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column fade-in-up" style="animation-delay: 0.3s">
+                    <h3>Ressources</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Centre d'aide</a></li>
+                        <li><a href="#">Webinaires</a></li>
+                        <li><a href="#">Documentation</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column fade-in-up" style="animation-delay: 0.4s">
+                    <h3>Entreprise</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">À propos</a></li>
+                        <li><a href="#">Carrières</a></li>
+                        <li><a href="#">Contact</a></li>
+                        <li><a href="#">Presse</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column fade-in-up" style="animation-delay: 0.5s">
+                    <h3>Légal</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Mentions légales</a></li>
+                        <li><a href="#">Confidentialité</a></li>
+                        <li><a href="#">Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 HumanFlow. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
