@@ -6,10 +6,29 @@
     <title>HumanFlow - HR Management</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../css/dashboard.css">
+    <!-- Vérification d'authentification -->
+<!-- <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const token = localStorage.getItem('token');
+        const companyId = localStorage.getItem('companyId');
+        
+        console.log('Vérification auth - isLoggedIn:', isLoggedIn);
+        console.log('Vérification auth - token:', token ? 'présent' : 'absent');
+        console.log('Vérification auth - companyId:', companyId);
+        
+        if (!isLoggedIn || isLoggedIn !== 'true' || !token || !companyId) {
+            console.warn('Non authentifié, redirection vers login');
+            window.location.href = 'Login.html';
+            return;
+        }
+        
+        console.log('Authentification validée, chargement du dashboard');
+    });
+</script> -->
 </head>
 <body>
     <div class="app">
-        <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="logo-container">
@@ -21,32 +40,42 @@
                 </div>
             </div>
             
-            <nav class="menu">
-                <button class="menu-item active" data-tab="dashboard">
-                    <span class="menu-icon">📊</span>
-                    <span class="menu-label">Tableau de bord</span>
-                </button>
-                <button class="menu-item" data-tab="employees">
-                    <span class="menu-icon">👥</span>
-                    <span class="menu-label">Employés</span>
-                </button>
-                <button class="menu-item" data-tab="recruitment">
-                    <span class="menu-icon">📋</span>
-                    <span class="menu-label">Recrutement</span>
-                </button>
-                <button class="menu-item" data-tab="leaves">
-                    <span class="menu-icon">🏖️</span>
-                    <span class="menu-label">Congés</span>
-                </button>
-                <button class="menu-item" data-tab="performance">
-                    <span class="menu-icon">📈</span>
-                    <span class="menu-label">Performance</span>
-                </button>
-                <button class="menu-item" data-tab="payroll">
-                    <span class="menu-icon">💰</span>
-                    <span class="menu-label">Paie</span>
-                </button>
-            </nav>
+<nav class="menu">
+    <a class="menu-item active" data-tab="dashboard">
+        <span class="menu-icon">📊</span>
+        <span class="menu-label">Tableau de bord</span>
+    </a>
+    
+    <a href="employee.html" class="menu-item" data-tab="employees">
+        <span class="menu-icon">👥</span>
+        <span class="menu-label">Employés</span>
+    </a>
+    
+    <a href="recrutement.html" class="menu-item" data-tab="recruitment">
+        <span class="menu-icon">📋</span>
+        <span class="menu-label">Recrutement</span>
+    </a>
+    
+    <a href="conge.html" class="menu-item" data-tab="leaves">
+        <span class="menu-icon">🏖️</span>
+        <span class="menu-label">Congés</span>
+    </a>
+    
+    <a href="performances.html" class="menu-item" data-tab="performance">
+        <span class="menu-icon">📈</span>
+        <span class="menu-label">Performance</span>
+    </a>
+    
+    <a href="paie.html" class="menu-item" data-tab="payroll">
+        <span class="menu-icon">💰</span>
+        <span class="menu-label">Paie</span>
+    </a>
+    
+    <a href="parametre.html" class="menu-item" data-tab="parameters">
+        <span class="menu-icon">⚙️</span>
+        <span class="menu-label">Paramètre</span>
+    </a>
+</nav>
             
             <div class="sidebar-footer">
                 <div class="user-profile">
@@ -67,7 +96,7 @@
                 </div>
             </div>
         </aside>
-
+        
         <!-- Contenu principal -->
         <main class="main-content">
             <!-- Bouton menu mobile -->

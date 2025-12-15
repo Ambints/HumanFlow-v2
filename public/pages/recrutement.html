@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recrutement - HumanFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-light: #3b82f6;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #1e293b;
+            --bg-card: #ffffff;
+            
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: #94a3b8;
+            --text-on-dark: #f1f5f9;
+            
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            
+            --transition: all 0.3s ease;
+            --radius: 8px;
+        }
+
+        body.dark-mode {
+            --primary-color: #3b82f6;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-sidebar: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            color: var(--text-on-dark);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-subtitle {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .menu {
+            flex: 1;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: var(--text-on-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .menu-item.active {
+            background-color: rgba(37, 99, 235, 0.2);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .menu-icon {
+            font-size: 18px;
+            width: 24px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .theme-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            border-radius: 34px;
+            transition: var(--transition);
+        }
+
+        .slider:before {
+            content: "";
+            position: absolute;
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header-left h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 16px;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 280px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px 12px 48px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border-color);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 12px 0;
+        }
+
+        .stat-title {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .stat-change {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .stat-change.positive {
+            color: var(--success-color);
+        }
+
+        .stat-change.negative {
+            color: var(--danger-color);
+        }
+
+        /* PIPELINE */
+        .pipeline-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 32px;
+            border: 2px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .add-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .pipeline-stages {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .stage {
+            text-align: center;
+        }
+
+        .stage-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stage.active .stage-circle {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .stage-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* JOB CARDS */
+        .jobs-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            border: 2px solid var(--border-color);
+        }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .job-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .job-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-color);
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .job-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .job-status {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .job-department {
+            color: var(--primary-color);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .job-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .job-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 16px;
+        }
+
+        .candidates-count {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+
+        .new-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .view-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        .view-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: flex;
+                position: fixed;
+                top: 24px;
+                right: 24px;
+                z-index: 101;
+                background: var(--bg-card);
+                border: none;
+                width: 48px;
+                height: 48px;
+                border-radius: var(--radius);
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: var(--shadow);
+            }
+
+            .pipeline-stages {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid,
+            .jobs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .header-right {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .search-bar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">HF</div>
+                    <div>
+                        <h1 class="logo">HumanFlow</h1>
+                        <p class="logo-subtitle">HR Management</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="menu">
+                <a href="dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="employee.html" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span>Employés</span>
+                </a>
+                <a href="recrutement.html" class="menu-item active">
+                    <span class="menu-icon">📋</span>
+                    <span>Recrutement</span>
+                </a>
+                <a href="conge.html" class="menu-item">
+                    <span class="menu-icon">🏖️</span>
+                    <span>Congés</span>
+                </a>
+                <a href="performances.html" class="menu-item">
+                    <span class="menu-icon">📈</span>
+                    <span>Performance</span>
+                </a>
+                <a href="paie.html" class="menu-item">
+                    <span class="menu-icon">💰</span>
+                    <span>Paie</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">HS</div>
+                    <div>
+                        <p class="user-name">Admin</p>
+                        <p class="user-role">Administrateur</p>
+                    </div>
+                </div>
+                
+                <div class="theme-toggle-container">
+                    <span style="color: var(--text-light); font-size: 14px;">Mode sombre</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <header class="header">
+                <div class="header-left">
+                    <h2>Recrutement</h2>
+                    <p style="color: var(--text-secondary);">Gérez vos offres d'emploi et suivez vos candidats efficacement</p>
+                </div>
+                <div class="header-right">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Rechercher...">
+                    </div>
+                    <button class="icon-btn">
+                        🔔 <span class="badge">3</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- STATS -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div style="font-size: 32px;">💼</div>
+                    <div class="stat-number">12</div>
+                    <div class="stat-title">Offres actives</div>
+                    <div class="stat-change positive">+2 cette semaine</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">👥</div>
+                    <div class="stat-number">245</div>
+                    <div class="stat-title">Candidats total</div>
+                    <div class="stat-change positive">+15%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">⏳</div>
+                    <div class="stat-number">38</div>
+                    <div class="stat-title">En cours d'entretien</div>
+                    <div class="stat-change negative">-5%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">📅</div>
+                    <div class="stat-number">42</div>
+                    <div class="stat-title">Jours moyen</div>
+                    <div style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">Temps de recrutement</div>
+                </div>
+            </section>
+            
+            <!-- PIPELINE -->
+            <section class="pipeline-section">
+                <div class="section-header">
+                    <h3 class="section-title">Pipeline de Recrutement</h3>
+                    <button class="add-btn">
+                        <i class="fas fa-plus"></i>
+                        Nouvelle offre
+                    </button>
+                </div>
+                
+                <div class="pipeline-stages">
+                    <div class="stage active">
+                        <div class="stage-circle">86</div>
+                        <div class="stage-name">Candidats</div>
+                    </div>
+                    <div class="stage">
+                        <div class="stage-circle">42</div>
+                        <div class="stage-name">Pré-sélection</div>
+                    </div>
+                    <div class="stage">
+                        <div class="stage-circle">28</div>
+                        <div class="stage-name">Entretiens</div>
+                    </div>
+                    <div class="stage">
+                        <div class="stage-circle">15</div>
+                        <div class="stage-name">Offres</div>
+                    </div>
+                    <div class="stage">
+                        <div class="stage-circle">8</div>
+                        <div class="stage-name">Embauchés</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- JOBS -->
+            <section class="jobs-section">
+                <div class="section-header">
+                    <h3 class="section-title">Offres Actives</h3>
+                </div>
+                
+                <div class="jobs-grid">
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div>
+                                <h4 class="job-title">Développeur Full Stack</h4>
+                                <p class="job-department">IT</p>
+                            </div>
+                            <span class="job-status">Actif</span>
+                        </div>
+                        
+                        <div class="job-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Paris, France
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-file-contract"></i>
+                                CDI
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-euro-sign"></i>
+                                50-65k €
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-briefcase"></i>
+                                3-5 ans
+                            </div>
+                        </div>
+                        
+                        <div class="job-footer">
+                            <div class="candidates-count">
+                                <i class="fas fa-users"></i>
+                                <span>42 candidats</span>
+                                <span class="new-badge">+5</span>
+                            </div>
+                            <button class="view-btn">
+                                <i class="fas fa-eye"></i> Voir
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div>
+                                <h4 class="job-title">Responsable Marketing</h4>
+                                <p class="job-department">Marketing</p>
+                            </div>
+                            <span class="job-status">Actif</span>
+                        </div>
+                        
+                        <div class="job-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Lyon, France
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-file-contract"></i>
+                                CDI
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-euro-sign"></i>
+                                45-55k €
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-briefcase"></i>
+                                5-7 ans
+                            </div>
+                        </div>
+                        
+                        <div class="job-footer">
+                            <div class="candidates-count">
+                                <i class="fas fa-users"></i>
+                                <span>28 candidats</span>
+                                <span class="new-badge">+3</span>
+                            </div>
+                            <button class="view-btn">
+                                <i class="fas fa-eye"></i> Voir
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div>
+                                <h4 class="job-title">Designer UX/UI</h4>
+                                <p class="job-department">Design</p>
+                            </div>
+                            <span class="job-status">Actif</span>
+                        </div>
+                        
+                        <div class="job-details">
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Remote
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-file-contract"></i>
+                                CDD
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-euro-sign"></i>
+                                40-50k €
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-briefcase"></i>
+                                2-4 ans
+                            </div>
+                        </div>
+                        
+                        <div class="job-footer">
+                            <div class="candidates-count">
+                                <i class="fas fa-users"></i>
+                                <span>56 candidats</span>
+                                <span class="new-badge">+8</span>
+                            </div>
+                            <button class="view-btn">
+                                <i class="fas fa-eye"></i> Voir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Dark mode
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.checked = true;
+        }
+        
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        });
+
+        // Mobile menu
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter un Employé - HumanFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="../css/formulaire.css">
+</head>
+<body>
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">HF</div>
+                    <div>
+                        <h1 class="logo">HumanFlow</h1>
+                        <p class="logo-subtitle">HR Management</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="menu">
+                <a href="dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="employee.html" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span>Employés</span>
+                </a>
+                <a href="formulaire.html" class="menu-item active">
+                    <span class="menu-icon">➕</span>
+                    <span>Ajouter Employé</span>
+                </a>
+                <a href="recrutement.html" class="menu-item">
+                    <span class="menu-icon">📋</span>
+                    <span>Recrutement</span>
+                </a>
+                <a href="conge.html" class="menu-item">
+                    <span class="menu-icon">🏖️</span>
+                    <span>Congés</span>
+                </a>
+                <a href="performances.html" class="menu-item">
+                    <span class="menu-icon">📈</span>
+                    <span>Performance</span>
+                </a>
+                <a href="paie.html" class="menu-item">
+                    <span class="menu-icon">💰</span>
+                    <span>Paie</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">HS</div>
+                    <div>
+                        <p class="user-name">Admin</p>
+                        <p class="user-role">Administrateur</p>
+                    </div>
+                </div>
+                
+                <div class="theme-toggle-container">
+                    <span style="color: var(--text-light); font-size: 14px;">Mode sombre</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <header class="header">
+                <div class="header-left">
+                    <h2>Ajouter un Employé</h2>
+                    <div class="breadcrumb">
+                        <a href="dashboard.html">Tableau de bord</a>
+                        <span>›</span>
+                        <a href="employee.html">Employés</a>
+                        <span>›</span>
+                        <span>Nouvel employé</span>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- FORMULAIRE -->
+            <div class="form-container">
+                <form id="employeeForm">
+                    <!-- SECTION 1: INFORMATIONS PERSONNELLES -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-user"></i>
+                            Informations Personnelles
+                        </h3>
+                        
+                        <div class="form-grid">
+                            <!-- Nom -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <span>Nom</span>
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-input" 
+                                       name="nom_employee" 
+                                       placeholder="Ex: Dupont"
+                                       required>
+                                <div class="error-message" id="nomError"></div>
+                            </div>
+                            
+                            <!-- Prénom -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <span>Prénom</span>
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-input" 
+                                       name="prenom_employee" 
+                                       placeholder="Ex: Jean"
+                                       required>
+                                <div class="error-message" id="prenomError"></div>
+                            </div>
+                            
+                            <!-- Date de naissance -->
+                            <div class="form-group">
+                                <label class="form-label">Date de naissance</label>
+                                <input type="date" 
+                                       class="form-input" 
+                                       name="date_naissance"
+                                       max="2006-12-31">
+                                <div class="form-hint">Âge minimum: 18 ans</div>
+                                <div class="error-message" id="naissanceError"></div>
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <span>Email professionnel</span>
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="email" 
+                                       class="form-input" 
+                                       name="email_employee" 
+                                       placeholder="exemple@entreprise.com"
+                                       required>
+                                <div class="error-message" id="emailError"></div>
+                            </div>
+                            
+                            <!-- Téléphone -->
+                            <div class="form-group">
+                                <label class="form-label">Téléphone</label>
+                                <input type="tel" 
+                                       class="form-input" 
+                                       name="telephone_employee" 
+                                       placeholder="+33 6 12 34 56 78"
+                                       pattern="[\+]?[0-9\s\-\(\)]+">
+                                <div class="form-hint">Format: +33 6 12 34 56 78</div>
+                                <div class="error-message" id="phoneError"></div>
+                            </div>
+                            
+                            <!-- Adresse -->
+                            <div class="form-group full-width">
+                                <label class="form-label">Adresse complète</label>
+                                <textarea class="form-textarea" 
+                                          name="adresse_employee" 
+                                          placeholder="N° et rue, Code postal, Ville, Pays"
+                                          rows="2"></textarea>
+                                <div class="form-hint">Cette information sera enregistrée dans la base de données</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SECTION 2: INFORMATIONS PROFESSIONNELLES -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-briefcase"></i>
+                            Informations Professionnelles
+                        </h3>
+                        
+                        <div class="form-grid">
+                            <!-- Poste -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <span>Poste</span>
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-input" 
+                                       name="poste_employee" 
+                                       placeholder="Ex: Développeur Full Stack"
+                                       required>
+                                <div class="error-message" id="posteError"></div>
+                            </div>
+                            
+                            <!-- Service -->
+                            <div class="form-group">
+                                <label class="form-label">Service</label>
+                                <select class="form-select" name="service_employee">
+                                    <option value="">Sélectionner un service</option>
+                                    <option value="IT">IT - Technologies de l'information</option>
+                                    <option value="RH">RH - Ressources Humaines</option>
+                                    <option value="Ventes">Ventes et Marketing</option>
+                                    <option value="Finance">Finance et Comptabilité</option>
+                                    <option value="Production">Production</option>
+                                    <option value="Logistique">Logistique</option>
+                                    <option value="R&D">Recherche et Développement</option>
+                                    <option value="Juridique">Juridique</option>
+                                    <option value="Administration">Administration</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Département -->
+                            <div class="form-group">
+                                <label class="form-label">Département</label>
+                                <input type="text" 
+                                       class="form-input" 
+                                       name="departement_employee" 
+                                       placeholder="Ex: Développement Logiciel">
+                            </div>
+                            
+                            <!-- Matricule -->
+                            <div class="form-group">
+                                <label class="form-label">Matricule / Numéro employé</label>
+                                <input type="text" 
+                                       class="form-input" 
+                                       name="matricule_employee" 
+                                       placeholder="Ex: EMP-2024-001"
+                                       pattern="[A-Za-z0-9\-]+">
+                                <div class="form-hint">Format: Lettres, chiffres et tirets uniquement</div>
+                            </div>
+                            
+                            <!-- Numéro CNSS/Sécurité sociale -->
+                            <div class="form-group">
+                                <label class="form-label">Numéro CNSS / Sécurité sociale</label>
+                                <input type="text" 
+                                       class="form-input" 
+                                       name="num_cnss" 
+                                       placeholder="Ex: 1 85 08 75 115 035 45"
+                                       pattern="[\d\s]+">
+                            </div>
+                            
+                            <!-- Numéro CIN/Passeport -->
+                            <div class="form-group">
+                                <label class="form-label">Numéro CIN / Passeport</label>
+                                <input type="text" 
+                                       class="form-input" 
+                                       name="num_cin" 
+                                       placeholder="Ex: AB123456"
+                                       pattern="[A-Za-z0-9]+">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SECTION 3: CONTRAT -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-file-contract"></i>
+                            Informations du Contrat
+                        </h3>
+                        
+                        <div class="contract-grid">
+                            <!-- Type de contrat -->
+                            <div class="form-group">
+                                <label class="form-label">Type de contrat</label>
+                                <select class="form-select" name="type_contrat" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="CDI">CDI</option>
+                                    <option value="CDD">CDD</option>
+                                    <option value="Stage">Stage</option>
+                                    <option value="Interim">Intérim</option>
+                                    <option value="Freelance">Freelance</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Date d'embauche -->
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <span>Date d'embauche</span>
+                                    <span class="required">*</span>
+                                </label>
+                                <input type="date" 
+                                       class="form-input" 
+                                       name="date_embauche" 
+                                       required>
+                            </div>
+                            
+                            <!-- Date de fin (pour CDD) -->
+                            <div class="form-group" id="dateFinGroup" style="display: none;">
+                                <label class="form-label">Date de fin</label>
+                                <input type="date" 
+                                       class="form-input" 
+                                       name="date_fin">
+                            </div>
+                            
+                            <!-- Salaire de base -->
+                            <div class="form-group">
+                                <label class="form-label">Salaire de base (€)</label>
+                                <input type="number" 
+                                       class="form-input" 
+                                       name="salaire_base" 
+                                       placeholder="3000.00"
+                                       min="0"
+                                       step="0.01">
+                            </div>
+                            
+                            <!-- Statut du contrat -->
+                            <div class="form-group">
+                                <label class="form-label">Statut du contrat</label>
+                                <select class="form-select" name="statut_contrat">
+                                    <option value="actif">Actif</option>
+                                    <option value="en_attente">En attente</option>
+                                    <option value="suspendu">Suspendu</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- SECTION 4: PHOTO -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-camera"></i>
+                            Photo de Profil
+                        </h3>
+                        
+                        <div class="form-group full-width">
+                            <div class="photo-upload" id="photoUpload">
+                                <div class="photo-preview" id="photoPreview">
+                                    <div class="photo-placeholder">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                <input type="file" 
+                                       id="photoInput" 
+                                       accept="image/*" 
+                                       style="display: none;">
+                                <button type="button" class="photo-upload-btn" onclick="document.getElementById('photoInput').click()">
+                                    <i class="fas fa-upload"></i>
+                                    Choisir une photo
+                                </button>
+                                <div class="form-hint">Formats acceptés: JPG, PNG, GIF. Taille max: 5MB</div>
+                            </div>
+                            <input type="hidden" name="photo_employee" id="photoBase64">
+                        </div>
+                    </div>
+                    
+                    <!-- BOUTONS D'ACTION -->
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="window.location.href='employee.html'">
+                            <i class="fas fa-times"></i>
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-save"></i>
+                            Enregistrer l'employé
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+    
+    <!-- LOADING OVERLAY -->
+    <div class="loading" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+    
+    <!-- SUCCESS MESSAGE -->
+    <div class="success-message" id="successMessage">
+        <i class="fas fa-check-circle"></i>
+        <span id="successText">Employé ajouté avec succès !</span>
+    </div>
+
+    <script>
+        // Gestion du mode sombre
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.checked = true;
+        }
+        
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        });
+
+        // Menu mobile
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Gestion du type de contrat
+        const typeContratSelect = document.querySelector('select[name="type_contrat"]');
+        const dateFinGroup = document.getElementById('dateFinGroup');
+        
+        typeContratSelect.addEventListener('change', function() {
+            if (this.value === 'CDD') {
+                dateFinGroup.style.display = 'block';
+                document.querySelector('input[name="date_fin"]').required = true;
+            } else {
+                dateFinGroup.style.display = 'none';
+                document.querySelector('input[name="date_fin"]').required = false;
+            }
+        });
+
+        // Gestion de la photo
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+        const photoBase64 = document.getElementById('photoBase64');
+        
+        photoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Vérifier la taille du fichier (max 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('La photo ne doit pas dépasser 5MB');
+                    photoInput.value = '';
+                    return;
+                }
+                
+                // Vérifier le type de fichier
+                if (!file.type.match('image.*')) {
+                    alert('Veuillez sélectionner une image valide');
+                    photoInput.value = '';
+                    return;
+                }
+                
+                // Afficher la prévisualisation
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    photoPreview.innerHTML = `<img src="${e.target.result}" alt="Photo preview">`;
+                    photoBase64.value = e.target.result; // Stocker en base64
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Validation du formulaire
+        function validateForm() {
+            let isValid = true;
+            
+            // Réinitialiser les erreurs
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.style.display = 'none';
+                el.textContent = '';
+            });
+            
+            document.querySelectorAll('.form-input, .form-select').forEach(el => {
+                el.classList.remove('error');
+            });
+            
+            // Validation des champs obligatoires
+            const requiredFields = [
+                'nom_employee', 'prenom_employee', 'email_employee', 
+                'poste_employee', 'type_contrat', 'date_embauche'
+            ];
+            
+            requiredFields.forEach(fieldName => {
+                const field = document.querySelector(`[name="${fieldName}"]`);
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.classList.add('error');
+                    const errorEl = document.getElementById(`${fieldName}Error`) || field.nextElementSibling;
+                    if (errorEl && errorEl.classList.contains('error-message')) {
+                        errorEl.textContent = 'Ce champ est obligatoire';
+                        errorEl.style.display = 'block';
+                    }
+                }
+            });
+            
+            // Validation email
+            const emailField = document.querySelector('[name="email_employee"]');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (emailField.value && !emailRegex.test(emailField.value)) {
+                isValid = false;
+                emailField.classList.add('error');
+                document.getElementById('emailError').textContent = 'Email invalide';
+                document.getElementById('emailError').style.display = 'block';
+            }
+            
+            // Validation date de naissance (âge minimum 18 ans)
+            const birthDateField = document.querySelector('[name="date_naissance"]');
+            if (birthDateField.value) {
+                const birthDate = new Date(birthDateField.value);
+                const today = new Date();
+                const minAgeDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+                
+                if (birthDate > minAgeDate) {
+                    isValid = false;
+                    birthDateField.classList.add('error');
+                    document.getElementById('naissanceError').textContent = 'L\'employé doit avoir au moins 18 ans';
+                    document.getElementById('naissanceError').style.display = 'block';
+                }
+            }
+            
+            // Validation téléphone
+            const phoneField = document.querySelector('[name="telephone_employee"]');
+            if (phoneField.value) {
+                const phoneRegex = /^[\+]?[0-9\s\-\(\)]+$/;
+                if (!phoneRegex.test(phoneField.value.replace(/\s/g, ''))) {
+                    isValid = false;
+                    phoneField.classList.add('error');
+                    document.getElementById('phoneError').textContent = 'Numéro de téléphone invalide';
+                    document.getElementById('phoneError').style.display = 'block';
+                }
+            }
+            
+            return isValid;
+        }
+
+        // Soumission du formulaire
+        document.getElementById('employeeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            // Afficher le chargement
+            document.getElementById('loadingOverlay').classList.add('active');
+            document.getElementById('submitBtn').disabled = true;
+            
+            // Préparer les données
+            const formData = new FormData(this);
+            const employeeData = {};
+            
+            // Convertir FormData en objet
+            formData.forEach((value, key) => {
+                if (value.trim() !== '') {
+                    employeeData[key] = value.trim();
+                }
+            });
+            
+            // Ajouter l'ID de l'entreprise (pour le moment, fixe à 1)
+            employeeData.id_entreprises = 1;
+            employeeData.entrepriseId = 1;
+            
+            // Ajouter le salaire de base par défaut si non spécifié
+            if (!employeeData.salaire_base) {
+                employeeData.salaire_base = '0';
+            }
+            
+            // Gérer les champs optionnels
+            if (!employeeData.statut_contrat) {
+                employeeData.statut_contrat = 'actif';
+            }
+            
+            console.log('Données à envoyer:', employeeData);
+            
+            try {
+                // Envoyer les données à l'API
+                const response = await fetch('/api/employees', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(employeeData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Afficher le message de succès
+                    document.getElementById('successText').textContent = 
+                        `Employé ${employeeData.prenom_employee} ${employeeData.nom_employee} ajouté avec succès !`;
+                    document.getElementById('successMessage').classList.add('active');
+                    
+                    // Redirection après 2 secondes
+                    setTimeout(() => {
+                        window.location.href = 'employee.html';
+                    }, 2000);
+                    
+                } else {
+                    throw new Error(result.error || 'Erreur lors de l\'ajout de l\'employé');
+                }
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert(`Erreur: ${error.message}`);
+                
+            } finally {
+                // Masquer le chargement
+                document.getElementById('loadingOverlay').classList.remove('active');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Définir la date d'embauche par défaut à aujourd'hui
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelector('input[name="date_embauche"]').value = today;
+            
+            // Définir la date maximum pour la date de naissance (18 ans)
+            const maxBirthDate = new Date();
+            maxBirthDate.setFullYear(maxBirthDate.getFullYear() - 18);
+            document.querySelector('input[name="date_naissance"]').max = maxBirthDate.toISOString().split('T')[0];
+            
+            // Définir la date minimum pour la date de fin (aujourd'hui + 1 jour)
+            const minEndDate = new Date();
+            minEndDate.setDate(minEndDate.getDate() + 1);
+            document.querySelector('input[name="date_fin"]').min = minEndDate.toISOString().split('T')[0];
+        });
+
+        // Validation en temps réel
+        document.querySelectorAll('input, select').forEach(field => {
+            field.addEventListener('blur', validateForm);
+        });
+    </script>
+</body>
+</html>

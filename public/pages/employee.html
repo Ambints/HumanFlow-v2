@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employés - HumanFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/employee.css">
+</head>
+<body>
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">HF</div>
+                    <div>
+                        <h1 class="logo">HumanFlow</h1>
+                        <p class="logo-subtitle">HR Management</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="menu">
+                <a href="dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="employee.html" class="menu-item active">
+                    <span class="menu-icon">👥</span>
+                    <span>Employés</span>
+                </a>
+                <a href="recrutement.html" class="menu-item">
+                    <span class="menu-icon">📋</span>
+                    <span>Recrutement</span>
+                </a>
+                <a href="conge.html" class="menu-item">
+                    <span class="menu-icon">🏖️</span>
+                    <span>Congés</span>
+                </a>
+                <a href="performances.html" class="menu-item">
+                    <span class="menu-icon">📈</span>
+                    <span>Performance</span>
+                </a>
+                <a href="paie.html" class="menu-item">
+                    <span class="menu-icon">💰</span>
+                    <span>Paie</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">HS</div>
+                    <div>
+                        <p class="user-name">Admin</p>
+                        <p class="user-role">Administrateur</p>
+                    </div>
+                </div>
+                
+                <div class="theme-toggle-container">
+                    <span style="color: var(--text-light); font-size: 14px;">Mode sombre</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <header class="header">
+                <div class="header-left">
+                    <h2>Employés</h2>
+                    <p style="color: var(--text-secondary);">Gérez vos employés et consultez leurs informations</p>
+                </div>
+                <div class="header-right">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchInput" placeholder="Rechercher un employé...">
+                    </div>
+                    <button class="icon-btn">
+                        🔔 <span class="badge">3</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- STATS -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div style="font-size: 32px;">👥</div>
+                    <div class="stat-number" id="totalEmployees">0</div>
+                    <div class="stat-title">Employés totaux</div>
+                    <div class="stat-change positive" id="totalChange">+0 cette année</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">✅</div>
+                    <div class="stat-number" id="activeEmployees">0</div>
+                    <div class="stat-title">Actifs</div>
+                    <div class="stat-change positive" id="activePercent">0%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">🆕</div>
+                    <div class="stat-number" id="newEmployees">0</div>
+                    <div class="stat-title">Nouveaux (30j)</div>
+                    <div class="stat-change positive" id="newChange">+0</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">📈</div>
+                    <div class="stat-number" id="retentionRate">0%</div>
+                    <div class="stat-title">Taux de rétention</div>
+                    <div class="stat-change positive" id="retentionChange">+0%</div>
+                </div>
+            </section>
+            
+            <!-- EMPLOYEES LIST -->
+            <section class="employees-section">
+                <div class="section-header">
+                    <h3 class="section-title">Tous les Employés</h3>
+                    <a class="add-btn" href="formulaire.html">
+                        <i class="fas fa-plus"></i>
+                        Ajouter un employé
+                    </a>
+                </div>
+                
+                <div class="employees-grid" id="employeesGrid">
+                    <!-- Les cartes employés seront générées dynamiquement depuis l'API -->
+                    <div class="loading-container" id="loadingContainer">
+                        <div class="spinner"></div>
+                        <p>Chargement des employés...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- STYLE ADDITIONNEL -->
+    <style>
+        .loading-container {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        .error-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            color: var(--danger-color);
+        }
+        
+        .no-employees {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <script>
+        // Configuration de l'API
+        const API_BASE_URL = '/api';
+        const API_EMPLOYEES_URL = `${API_BASE_URL}/employees`;
+
+        // Fonction pour charger les statistiques depuis l'API
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_EMPLOYEES_URL}/stats`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Mettre à jour les statistiques
+                    document.getElementById('totalEmployees').textContent = data.data.totalEmployees;
+                    document.getElementById('activeEmployees').textContent = data.data.activeEmployees;
+                    document.getElementById('newEmployees').textContent = data.data.newEmployees;
+                    document.getElementById('retentionRate').textContent = `${data.data.retentionRate}%`;
+                    
+                    // Mettre à jour les pourcentages et changements
+                    const activePercent = data.data.totalEmployees > 0 ? 
+                        Math.round((data.data.activeEmployees / data.data.totalEmployees) * 100) : 0;
+                    
+                    document.getElementById('activePercent').textContent = `${activePercent}%`;
+                    document.getElementById('retentionChange').textContent = `+${Math.floor(Math.random() * 5)}%`;
+                    document.getElementById('newChange').textContent = `+${data.data.newEmployees}`;
+                    document.getElementById('totalChange').textContent = `+${Math.floor(Math.random() * 10)} cette année`;
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des statistiques:', error);
+            }
+        }
+
+        // Fonction pour charger les employés depuis l'API
+        async function loadEmployees(searchTerm = '') {
+            const container = document.getElementById('employeesGrid');
+            
+            try {
+                // Afficher le chargement
+                container.innerHTML = `
+                    <div class="loading-container">
+                        <div class="spinner"></div>
+                        <p>Chargement des employés...</p>
+                    </div>
+                `;
+                
+                let url = API_EMPLOYEES_URL;
+                if (searchTerm) {
+                    url = `${API_EMPLOYEES_URL}/search?q=${encodeURIComponent(searchTerm)}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderEmployees(data.data);
+                } else {
+                    showError('Erreur lors du chargement des employés');
+                }
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                showError('Impossible de se connecter au serveur');
+            }
+        }
+
+        // Fonction pour rendre les employés
+        function renderEmployees(employees) {
+            const container = document.getElementById('employeesGrid');
+            
+            if (!employees || employees.length === 0) {
+                container.innerHTML = `
+                    <div class="no-employees">
+                        <div style="font-size: 48px; margin-bottom: 16px;">👥</div>
+                        <h3 style="color: var(--text-secondary); margin-bottom: 8px;">Aucun employé trouvé</h3>
+                        <p style="color: var(--text-light);">Commencez par ajouter votre premier employé</p>
+                        <a href="formulaire.html" class="add-btn" style="margin-top: 16px; display: inline-flex;">
+                            <i class="fas fa-plus"></i>
+                            Ajouter un employé
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            employees.forEach(employee => {
+                const card = document.createElement('div');
+                card.className = 'employee-card';
+                
+                // Générer les initiales si non fournies
+                let initials = employee.initials;
+                if (!initials && employee.name) {
+                    const nameParts = employee.name.split(' ');
+                    initials = (nameParts[0]?.[0] || '') + (nameParts[1]?.[0] || '');
+                }
+                
+                card.innerHTML = `
+                    <div class="employee-header">
+                        <div class="employee-avatar">${initials || '?'}</div>
+                        <div class="employee-info">
+                            <h4>${employee.name || `${employee.prenom || ''} ${employee.nom || ''}`.trim()}</h4>
+                            <p class="employee-department">${employee.position || employee.poste || 'Non spécifié'} • ${employee.department || employee.departement || 'Non spécifié'}</p>
+                            <span class="employee-status ${(employee.status === 'active' || employee.statut_contrat === 'actif') ? 'status-active' : 'status-inactive'}">
+                                ${(employee.status === 'active' || employee.statut_contrat === 'actif') ? 'Actif' : 'Inactif'}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="employee-details">
+                        <div class="detail-item">
+                            <i class="fas fa-envelope"></i>
+                            ${employee.email || employee.email_employee || 'Non spécifié'}
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-phone"></i>
+                            ${employee.phone || employee.telephone_employee || 'Non spécifié'}
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            Emb. ${employee.hireDate || employee.date_embauche || 'Non spécifié'}
+                        </div>
+                    </div>
+                    
+                    <div class="employee-actions">
+                        <button class="view-btn" onclick="viewEmployee(${employee.id || employee.id_employee})">
+                            <i class="fas fa-eye"></i> Voir profil
+                        </button>
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="editEmployee(${employee.id || employee.id_employee})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn" onclick="deleteEmployee(${employee.id || employee.id_employee})" style="color: var(--danger-color);">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Fonction pour afficher une erreur
+        function showError(message) {
+            const container = document.getElementById('employeesGrid');
+            container.innerHTML = `
+                <div class="error-message">
+                    <div style="font-size: 48px; margin-bottom: 16px;">❌</div>
+                    <h3 style="margin-bottom: 8px;">Erreur</h3>
+                    <p>${message}</p>
+                    <button onclick="loadEmployees()" style="margin-top: 16px; background: var(--primary-color); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;">
+                        Réessayer
+                    </button>
+                </div>
+            `;
+        }
+
+        // Fonction de recherche
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadEmployees(e.target.value);
+            }, 300); // Délai de 300ms pour éviter trop de requêtes
+        });
+
+        // Fonctions de gestion
+        function viewEmployee(id) {
+            // Rediriger vers une page de détails ou ouvrir un modal
+            console.log('Voir employé:', id);
+            // Pour l'instant, on ouvre un alert
+            alert(`Voir les détails de l'employé ID: ${id}\nÀ implémenter: page employee-details.html?id=${id}`);
+        }
+
+        async function editEmployee(id) {
+            // Rediriger vers une page d'édition ou ouvrir un modal
+            console.log('Modifier employé:', id);
+            // Pour l'instant, on ouvre un alert
+            alert(`Modifier l'employé ID: ${id}\nÀ implémenter: formulaire d'édition`);
+        }
+
+        async function deleteEmployee(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet employé ? Cette action est irréversible.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_EMPLOYEES_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Employé supprimé avec succès');
+                    // Recharger la liste
+                    loadEmployees();
+                    loadStats();
+                } else {
+                    alert('Erreur: ' + (data.error || 'Erreur lors de la suppression'));
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la suppression');
+            }
+        }
+
+        // Gestion du mode sombre
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.checked = true;
+        }
+        
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        });
+
+        // Menu mobile
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Charger les données au démarrage
+            loadStats();
+            loadEmployees();
+        });
+    </script>
+</body>
+</html>

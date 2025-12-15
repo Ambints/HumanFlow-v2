@@ -191,63 +191,74 @@
             // ******************************************************
             // LOGIQUE API : APPEL À /api/login
             // ******************************************************
-            loginForm.addEventListener('submit', async function(e) { 
-                e.preventDefault();
-                
-                const email = companyEmail.value;
-                const password = passwordInput.value;
-                const remember = rememberMe.checked;
-                
-                // Sauvegarder/supprimer l'email si "Se souvenir de moi" est coché
-                if (remember) {
-                    localStorage.setItem('savedEmail', email);
-                } else {
-                    localStorage.removeItem('savedEmail');
-                }
-                
-                // Données à envoyer au serveur
-                const loginData = {
-                    companyEmail: email,
-                    password: password
-                };
+loginForm.addEventListener('submit', async function(e) { 
+    e.preventDefault();
+    
+    const email = companyEmail.value;
+    const password = passwordInput.value;
+    const remember = rememberMe.checked;
+    
+    // Sauvegarder/supprimer l'email si "Se souvenir de moi" est coché
+    if (remember) {
+        localStorage.setItem('savedEmail', email);
+    } else {
+        localStorage.removeItem('savedEmail');
+    }
+    
+    // Données à envoyer au serveur
+    const loginData = {
+        companyEmail: email,
+        password: password
+    };
 
-                // 2. Appel à l'API
-                try {
-                    const response = await fetch('/api/login', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify(loginData)
-                    });
+    try {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(loginData)
+        });
 
-                    const data = await response.json();
+        const data = await response.json();
 
-                    if (response.ok) {
-                        // Statut 200 (Succès)
-                        showNotification('Connexion réussie ! Redirection en cours...', 'success');
-                        
-                        // Stocker l'ID de l'entreprise (si retourné par l'API)
-                        if (data.id_entreprise) {
-                            localStorage.setItem('id_entreprise', data.id_entreprise);
-                        }
-                        localStorage.setItem('isLoggedIn', 'true');
+        if (response.ok) {
+            // Stocker TOUTES les données nécessaires
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('token', data.token || ''); // Stocker le token JWT si l'API en retourne un
+            localStorage.setItem('userId', data.id_employee || data.userId || '1'); // ID utilisateur
+            localStorage.setItem('companyId', data.id_entreprise || data.companyId || '1'); // ID entreprise
+            
+            // Stocker les données de l'utilisateur
+            if (data.userData) {
+                localStorage.setItem('userFirstName', data.userData.firstName || data.userData.prenom_employee || 'Admin');
+                localStorage.setItem('userLastName', data.userData.lastName || data.userData.nom_employee || 'Système');
+                localStorage.setItem('userRole', data.userData.role || data.userData.poste_employee || 'Administrateur');
+                localStorage.setItem('currentUser', JSON.stringify(data.userData));
+            }
+            
+            // Stocker les données de l'entreprise
+            if (data.companyData) {
+                localStorage.setItem('companyName', data.companyData.nom_entreprises || 'HumanFlow');
+                localStorage.setItem('companyData', JSON.stringify(data.companyData));
+            }
+            
+            showNotification('Connexion réussie ! Redirection en cours...', 'success');
+            
+            // Redirection vers le dashboard après 1 seconde
+            setTimeout(() => {
+                window.location.href = 'dashboard.html'; 
+            }, 1000);
 
-                        // Redirection vers le dashboard après 1.5 secondes
-                        setTimeout(() => {
-                            window.location.href = 'dashboard.html'; 
-                        }, 1500);
-
-                    } else {
-                        // Statut 401 ou 500
-                        const errorMessage = data.message || "Identifiants incorrects.";
-                        showNotification(`Échec de la connexion : ${errorMessage}`, 'error');
-                    }
-                } catch (error) {
-                    console.error('Erreur réseau ou du serveur:', error);
-                    showNotification('Impossible de se connecter au serveur. Vérifiez si votre serveur Node.js est lancé.', 'error');
-                }
-            });
+        } else {
+            const errorMessage = data.message || "Identifiants incorrects.";
+            showNotification(`Échec de la connexion : ${errorMessage}`, 'error');
+        }
+    } catch (error) {
+        console.error('Erreur réseau ou du serveur:', error);
+        showNotification('Impossible de se connecter au serveur. Vérifiez si votre serveur Node.js est lancé.', 'error');
+    }
+});
             // ******************************************************
 
             function showNotification(message, type) {

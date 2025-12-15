@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance - HumanFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-light: #3b82f6;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+            
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #1e293b;
+            --bg-card: #ffffff;
+            
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: #94a3b8;
+            --text-on-dark: #f1f5f9;
+            
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            
+            --transition: all 0.3s ease;
+            --radius: 8px;
+        }
+
+        body.dark-mode {
+            --primary-color: #3b82f6;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-sidebar: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            color: var(--text-on-dark);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-subtitle {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .menu {
+            flex: 1;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: var(--text-on-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .menu-item.active {
+            background-color: rgba(37, 99, 235, 0.2);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .menu-icon {
+            font-size: 18px;
+            width: 24px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .theme-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            border-radius: 34px;
+            transition: var(--transition);
+        }
+
+        .slider:before {
+            content: "";
+            position: absolute;
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header-left h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 16px;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 280px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px 12px 48px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border-color);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 12px 0;
+        }
+
+        .stat-title {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .stat-change {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .stat-change.positive {
+            color: var(--success-color);
+        }
+
+        .stat-change.negative {
+            color: var(--danger-color);
+        }
+
+        /* PERFORMANCE DASHBOARD */
+        .performance-dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 1024px) {
+            .performance-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dashboard-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            border: 2px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .action-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-light);
+        }
+
+        /* TOP PERFORMERS */
+        .top-performers {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            border: 2px solid var(--border-color);
+        }
+
+        .performers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .performer-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+        }
+
+        .rank {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            min-width: 30px;
+        }
+
+        .performer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .performer-info {
+            flex: 1;
+        }
+
+        .performer-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .performer-department {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .performance-score {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .score-high { color: var(--success-color); }
+        .score-medium { color: var(--warning-color); }
+        .score-low { color: var(--danger-color); }
+
+        /* EVALUATIONS */
+        .evaluations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .evaluation-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 24px;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .evaluation-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary-color);
+        }
+
+        .eval-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .eval-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .eval-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-planned {
+            background: rgba(255, 152, 0, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-completed {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 4px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .eval-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 16px;
+        }
+
+        .participants {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .view-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .view-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* OBJECTIVES */
+        .objectives-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            border: 2px solid var(--border-color);
+            margin-bottom: 32px;
+        }
+
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .objective-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .objective-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .objective-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .objective-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .due-date {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .assignee {
+            color: var(--primary-color);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: flex;
+                position: fixed;
+                top: 24px;
+                right: 24px;
+                z-index: 101;
+                background: var(--bg-card);
+                border: none;
+                width: 48px;
+                height: 48px;
+                border-radius: var(--radius);
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: var(--shadow);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid,
+            .evaluations-grid,
+            .objectives-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .header-right {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .search-bar {
+                width: 100%;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">HF</div>
+                    <div>
+                        <h1 class="logo">HumanFlow</h1>
+                        <p class="logo-subtitle">HR Management</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="menu">
+                <a href="dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="employee.html" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span>Employés</span>
+                </a>
+                <a href="recrutement.html" class="menu-item">
+                    <span class="menu-icon">📋</span>
+                    <span>Recrutement</span>
+                </a>
+                <a href="conge.html" class="menu-item">
+                    <span class="menu-icon">🏖️</span>
+                    <span>Congés</span>
+                </a>
+                <a href="performances.html" class="menu-item active">
+                    <span class="menu-icon">📈</span>
+                    <span>Performance</span>
+                </a>
+                <a href="paie.html" class="menu-item">
+                    <span class="menu-icon">💰</span>
+                    <span>Paie</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">HS</div>
+                    <div>
+                        <p class="user-name">Admin</p>
+                        <p class="user-role">Administrateur</p>
+                    </div>
+                </div>
+                
+                <div class="theme-toggle-container">
+                    <span style="color: var(--text-light); font-size: 14px;">Mode sombre</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <header class="header">
+                <div class="header-left">
+                    <h2>Gestion des Performances</h2>
+                    <p style="color: var(--text-secondary);">Suivez et améliorez les performances de vos équipes</p>
+                </div>
+                <div class="header-right">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Rechercher...">
+                    </div>
+                    <button class="icon-btn">
+                        🔔 <span class="badge">1</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- STATS -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div style="font-size: 32px;">📈</div>
+                    <div class="stat-number">87%</div>
+                    <div class="stat-title">Performance moyenne</div>
+                    <div class="stat-change positive">+3%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">🎯</div>
+                    <div class="stat-number">92%</div>
+                    <div class="stat-title">Objectifs atteints</div>
+                    <div class="stat-change positive">+5%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">📋</div>
+                    <div class="stat-number">15</div>
+                    <div class="stat-title">Évaluations en cours</div>
+                    <div class="stat-change negative">-2</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">🚀</div>
+                    <div class="stat-number">+8%</div>
+                    <div class="stat-title">Progression trim.</div>
+                    <div class="stat-change positive">+8%</div>
+                </div>
+            </section>
+            
+            <!-- PERFORMANCE DASHBOARD -->
+            <section class="performance-dashboard">
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h3 class="section-title">Évolution des performances</h3>
+                        <select style="padding: 8px 16px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--bg-primary); color: var(--text-primary);">
+                            <option>Ce trimestre</option>
+                            <option>Cette année</option>
+                            <option>L'année dernière</option>
+                        </select>
+                    </div>
+                    
+                    <div style="height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-primary); border-radius: 12px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📊</div>
+                        <p>Graphique d'évolution des performances</p>
+                        <p style="font-size: 14px; margin-top: 8px;">Données en temps réel</p>
+                    </div>
+                </div>
+                
+                <div class="top-performers">
+                    <div class="section-header">
+                        <h3 class="section-title">Top Performers</h3>
+                        <button class="action-btn" style="padding: 8px 16px;">
+                            <i class="fas fa-download"></i>
+                            Exporter
+                        </button>
+                    </div>
+                    
+                    <div class="performers-list" id="performersList">
+                        <!-- Les performers seront générés dynamiquement -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- EVALUATIONS -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h3 class="section-title">Cycles d'évaluation</h3>
+                    <button class="action-btn" onclick="startNewEvaluation()">
+                        <i class="fas fa-plus"></i>
+                        Nouveau cycle
+                    </button>
+                </div>
+                
+                <div class="evaluations-grid" id="evaluationsGrid">
+                    <!-- Les évaluations seront générées dynamiquement -->
+                </div>
+            </section>
+            
+            <!-- OBJECTIVES -->
+            <section class="objectives-section">
+                <div class="section-header">
+                    <h3 class="section-title">Objectifs individuels</h3>
+                    <select style="padding: 8px 16px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--bg-primary); color: var(--text-primary);">
+                        <option>Tous les employés</option>
+                        <option>Par département</option>
+                        <option>En retard</option>
+                    </select>
+                </div>
+                
+                <div class="objectives-grid" id="objectivesGrid">
+                    <!-- Les objectifs seront générés dynamiquement -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Données des performances
+        const topPerformers = [
+            { name: "Marie Dubois", department: "IT", score: 95, trend: "+5", initials: "MD" },
+            { name: "Thomas Martin", department: "IT", score: 92, trend: "+3", initials: "TM" },
+            { name: "Sophie Bernard", department: "RH", score: 88, trend: "+2", initials: "SB" },
+            { name: "Jean Petit", department: "Ventes", score: 85, trend: "+7", initials: "JP" },
+            { name: "Julie Laurent", department: "Design", score: 82, trend: "+4", initials: "JL" }
+        ];
+
+        const evaluationCycles = [
+            { 
+                id: 1,
+                name: "Évaluation 360°", 
+                status: "active", 
+                participants: 42, 
+                progress: 65,
+                startDate: "01/04/2024",
+                endDate: "30/04/2024"
+            },
+            { 
+                id: 2,
+                name: "Revue annuelle 2024", 
+                status: "planned", 
+                participants: 145, 
+                progress: 10,
+                startDate: "01/05/2024",
+                endDate: "31/05/2024"
+            },
+            { 
+                id: 3,
+                name: "Évaluation technique", 
+                status: "completed", 
+                participants: 28, 
+                progress: 100,
+                startDate: "01/03/2024",
+                endDate: "31/03/2024"
+            }
+        ];
+
+        const objectives = [
+            {
+                id: 1,
+                title: "Augmenter les ventes Q2",
+                assignee: "Jean Petit",
+                department: "Ventes",
+                due: "30/06/2024",
+                progress: 45
+            },
+            {
+                id: 2,
+                title: "Migration système IT",
+                assignee: "Thomas Martin",
+                department: "IT",
+                due: "15/05/2024",
+                progress: 75
+            },
+            {
+                id: 3,
+                title: "Formation nouveaux outils",
+                assignee: "Marie Dubois",
+                department: "IT",
+                due: "20/04/2024",
+                progress: 90
+            },
+            {
+                id: 4,
+                title: "Recrutement équipe marketing",
+                assignee: "Sophie Bernard",
+                department: "RH",
+                due: "31/05/2024",
+                progress: 30
+            }
+        ];
+
+        // Fonction pour générer les top performers
+        function renderTopPerformers() {
+            const container = document.getElementById('performersList');
+            container.innerHTML = '';
+            
+            topPerformers.forEach((performer, index) => {
+                let scoreClass = 'score-high';
+                if (performer.score < 85) scoreClass = 'score-medium';
+                if (performer.score < 70) scoreClass = 'score-low';
+                
+                const item = document.createElement('div');
+                item.className = 'performer-item';
+                item.innerHTML = `
+                    <div class="rank">#${index + 1}</div>
+                    <div class="performer-avatar">${performer.initials}</div>
+                    <div class="performer-info">
+                        <div class="performer-name">${performer.name}</div>
+                        <div class="performer-department">${performer.department}</div>
+                    </div>
+                    <div class="performance-score ${scoreClass}">
+                        ${performer.score}%
+                        <div style="font-size: 12px; color: var(--success-color);">${performer.trend}</div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Fonction pour générer les évaluations
+        function renderEvaluations() {
+            const container = document.getElementById('evaluationsGrid');
+            container.innerHTML = '';
+            
+            evaluationCycles.forEach(cycle => {
+                let statusClass = '';
+                let statusText = '';
+                
+                switch(cycle.status) {
+                    case 'active':
+                        statusClass = 'status-active';
+                        statusText = 'En cours';
+                        break;
+                    case 'planned':
+                        statusClass = 'status-planned';
+                        statusText = 'Planifié';
+                        break;
+                    case 'completed':
+                        statusClass = 'status-completed';
+                        statusText = 'Terminé';
+                        break;
+                }
+                
+                const card = document.createElement('div');
+                card.className = 'evaluation-card';
+                card.innerHTML = `
+                    <div class="eval-header">
+                        <h4 class="eval-title">${cycle.name}</h4>
+                        <span class="eval-status ${statusClass}">${statusText}</span>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-info">
+                            <span>${cycle.participants} participants</span>
+                            <span>${cycle.progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${cycle.progress}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="color: var(--text-secondary); font-size: 14px; margin: 16px 0;">
+                        ${cycle.startDate} - ${cycle.endDate}
+                    </div>
+                    
+                    <div class="eval-details">
+                        <div class="participants">
+                            <i class="fas fa-users"></i> ${cycle.participants} participants
+                        </div>
+                        <button class="view-btn" onclick="viewEvaluation(${cycle.id})">
+                            <i class="fas fa-eye"></i> Voir
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Fonction pour générer les objectifs
+        function renderObjectives() {
+            const container = document.getElementById('objectivesGrid');
+            container.innerHTML = '';
+            
+            objectives.forEach(obj => {
+                let progressColor = 'var(--success-color)';
+                if (obj.progress < 50) progressColor = 'var(--danger-color)';
+                else if (obj.progress < 80) progressColor = 'var(--warning-color)';
+                
+                const card = document.createElement('div');
+                card.className = 'objective-card';
+                card.innerHTML = `
+                    <div class="objective-header">
+                        <h4 class="objective-title">${obj.title}</h4>
+                        <div style="font-weight: 700; color: ${progressColor};">${obj.progress}%</div>
+                    </div>
+                    
+                    <div class="due-date">
+                        <i class="fas fa-calendar-alt"></i> Échéance: ${obj.due}
+                    </div>
+                    
+                    <div class="assignee">
+                        <i class="fas fa-user"></i> ${obj.assignee} • ${obj.department}
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${obj.progress}%; background: ${progressColor};"></div>
+                        </div>
+                        <div class="progress-info">
+                            <span>Progression</span>
+                            <span>${obj.progress}%</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-top: 16px;">
+                        <button class="view-btn" style="flex: 1;" onclick="viewObjective(${obj.id})">
+                            <i class="fas fa-eye"></i> Suivre
+                        </button>
+                        <button class="view-btn" style="flex: 1;" onclick="editObjective(${obj.id})">
+                            <i class="fas fa-edit"></i> Modifier
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Fonctions de gestion
+        function viewEvaluation(id) {
+            const cycle = evaluationCycles.find(e => e.id === id);
+            alert(`Voir évaluation: ${cycle.name}\n\nStatut: ${cycle.status}\nParticipants: ${cycle.participants}\nProgression: ${cycle.progress}%`);
+        }
+
+        function viewObjective(id) {
+            const obj = objectives.find(o => o.id === id);
+            alert(`Voir objectif: ${obj.title}\n\nAssigné à: ${obj.assignee}\nÉchéance: ${obj.due}\nProgression: ${obj.progress}%`);
+        }
+
+        function editObjective(id) {
+            const obj = objectives.find(o => o.id === id);
+            alert(`Modifier objectif: ${obj.title}`);
+        }
+
+        function startNewEvaluation() {
+            alert('Démarrer un nouveau cycle d\'évaluation');
+        }
+
+        // Dark mode
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.checked = true;
+        }
+        
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        });
+
+        // Mobile menu
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTopPerformers();
+            renderEvaluations();
+            renderObjectives();
+        });
+    </script>
+</body>
+</html>

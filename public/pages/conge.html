@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Congés - HumanFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-light: #3b82f6;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+            
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #1e293b;
+            --bg-card: #ffffff;
+            
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-light: #94a3b8;
+            --text-on-dark: #f1f5f9;
+            
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            
+            --transition: all 0.3s ease;
+            --radius: 8px;
+        }
+
+        body.dark-mode {
+            --primary-color: #3b82f6;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-sidebar: #0f172a;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border-color: #334155;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            color: var(--text-on-dark);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .logo-subtitle {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .menu {
+            flex: 1;
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: var(--text-on-dark);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .menu-item.active {
+            background-color: rgba(37, 99, 235, 0.2);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .menu-icon {
+            font-size: 18px;
+            width: 24px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .theme-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            border-radius: 34px;
+            transition: var(--transition);
+        }
+
+        .slider:before {
+            content: "";
+            position: absolute;
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header-left h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 16px;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 280px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 20px 12px 48px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 2px solid var(--border-color);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 12px 0;
+        }
+
+        .stat-title {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        .stat-change {
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .stat-change.positive {
+            color: var(--success-color);
+        }
+
+        .stat-change.negative {
+            color: var(--danger-color);
+        }
+
+        /* LEAVE REQUESTS */
+        .leave-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 32px;
+            border: 2px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* LEAVE TABLE */
+        .table-container {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .leave-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leave-table th {
+            text-align: left;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .leave-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .employee-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .employee-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .leave-dates {
+            font-weight: 500;
+        }
+
+        .leave-duration {
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .status-pending {
+            background: rgba(255, 152, 0, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .table-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .table-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* CALENDAR */
+        .calendar-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 32px;
+            border: 2px solid var(--border-color);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .calendar-nav-btn {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calendar-nav-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            padding: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+        }
+
+        .calendar-day {
+            height: 100px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 8px;
+            overflow-y: auto;
+        }
+
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .leave-event {
+            background: rgba(37, 99, 235, 0.1);
+            border-left: 3px solid var(--primary-color);
+            padding: 4px 6px;
+            margin-bottom: 2px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .today {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success-color);
+        }
+
+        /* LEAVE BALANCE */
+        .balance-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 32px;
+            border: 2px solid var(--border-color);
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .balance-card {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid var(--border-color);
+        }
+
+        .balance-card h4 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .balance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .balance-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            padding-top: 16px;
+        }
+
+        .balance-label {
+            color: var(--text-secondary);
+        }
+
+        .balance-days {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .positive {
+            color: var(--success-color);
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: flex;
+                position: fixed;
+                top: 24px;
+                right: 24px;
+                z-index: 101;
+                background: var(--bg-card);
+                border: none;
+                width: 48px;
+                height: 48px;
+                border-radius: var(--radius);
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                box-shadow: var(--shadow);
+            }
+            
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 4px;
+            }
+            
+            .calendar-day {
+                height: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid,
+            .balance-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .header-right {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .search-bar {
+                width: 100%;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .action-buttons,
+            .filter-options {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .table-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+
+            .leave-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 2px;
+            }
+            
+            .calendar-day {
+                height: 60px;
+                font-size: 12px;
+            }
+            
+            .leave-event {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">HF</div>
+                    <div>
+                        <h1 class="logo">HumanFlow</h1>
+                        <p class="logo-subtitle">HR Management</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="menu">
+                <a href="dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span>Tableau de bord</span>
+                </a>
+                <a href="employee.html" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span>Employés</span>
+                </a>
+                <a href="recrutement.html" class="menu-item">
+                    <span class="menu-icon">📋</span>
+                    <span>Recrutement</span>
+                </a>
+                <a href="conge.html" class="menu-item active">
+                    <span class="menu-icon">🏖️</span>
+                    <span>Congés</span>
+                </a>
+                <a href="performances.html" class="menu-item">
+                    <span class="menu-icon">📈</span>
+                    <span>Performance</span>
+                </a>
+                <a href="paie.html" class="menu-item">
+                    <span class="menu-icon">💰</span>
+                    <span>Paie</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">HS</div>
+                    <div>
+                        <p class="user-name">Admin</p>
+                        <p class="user-role">Administrateur</p>
+                    </div>
+                </div>
+                
+                <div class="theme-toggle-container">
+                    <span style="color: var(--text-light); font-size: 14px;">Mode sombre</span>
+                    <label class="theme-switch">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <button class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <header class="header">
+                <div class="header-left">
+                    <h2>Gestion des Congés</h2>
+                    <p style="color: var(--text-secondary);">Gérez les demandes de congés et suivez les absences</p>
+                </div>
+                <div class="header-right">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Rechercher un employé...">
+                    </div>
+                    <button class="icon-btn">
+                        🔔 <span class="badge">5</span>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- STATS -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div style="font-size: 32px;">✅</div>
+                    <div class="stat-number">24</div>
+                    <div class="stat-title">Congés approuvés</div>
+                    <div class="stat-change positive">+4</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">⏳</div>
+                    <div class="stat-number">12</div>
+                    <div class="stat-title">En attente</div>
+                    <div class="stat-change negative">-3</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">📅</div>
+                    <div class="stat-number">142</div>
+                    <div class="stat-title">Total cette année</div>
+                    <div class="stat-change positive">+15%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div style="font-size: 32px;">👥</div>
+                    <div class="stat-number">8</div>
+                    <div class="stat-title">Absents aujourd'hui</div>
+                    <div class="stat-change positive">+2</div>
+                </div>
+            </section>
+            
+            <!-- LEAVE REQUESTS -->
+            <section class="leave-section">
+                <div class="section-header">
+                    <h3 class="section-title">Demandes de congés récentes</h3>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="requestLeave()">
+                            <i class="fas fa-plus"></i>
+                            Nouvelle demande
+                        </button>
+                        <div class="filter-options">
+                            <select class="filter-select" onchange="filterByStatus(this.value)">
+                                <option value="all">Tous statuts</option>
+                                <option value="pending">En attente</option>
+                                <option value="approved">Approuvé</option>
+                                <option value="rejected">Rejeté</option>
+                            </select>
+                            <select class="filter-select" onchange="filterByDepartment(this.value)">
+                                <option value="all">Tous départements</option>
+                                <option value="it">IT</option>
+                                <option value="rh">RH</option>
+                                <option value="ventes">Ventes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <div class="table-header">
+                        <h4 style="font-size: 18px; color: var(--text-primary);">Liste des demandes</h4>
+                        <div style="display: flex; gap: 12px;">
+                            <button class="action-btn" onclick="exportLeaves()" style="padding: 8px 16px; background: transparent; border: 2px solid var(--border-color); color: var(--text-primary);">
+                                <i class="fas fa-file-export"></i>
+                                Exporter
+                            </button>
+                            <button class="action-btn" onclick="bulkApprove()" style="padding: 8px 16px;">
+                                <i class="fas fa-check-double"></i>
+                                Approuver tout
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="leave-table" id="leaveTable">
+                            <thead>
+                                <tr>
+                                    <th>Employé</th>
+                                    <th>Type</th>
+                                    <th>Période</th>
+                                    <th>Durée</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Les données seront générées dynamiquement -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- CALENDAR -->
+            <section class="calendar-section">
+                <div class="calendar-header">
+                    <h3 class="section-title">Calendrier des congés - Avril 2024</h3>
+                    <div class="calendar-nav">
+                        <button class="calendar-nav-btn" onclick="previousMonth()">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span id="currentMonth" style="font-weight: 600; min-width: 120px; text-align: center;">Avril 2024</span>
+                        <button class="calendar-nav-btn" onclick="nextMonth()">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Le calendrier sera généré dynamiquement -->
+                </div>
+            </section>
+            
+            <!-- LEAVE BALANCE -->
+            <section class="balance-section">
+                <h3 class="section-title">Solde de congés</h3>
+                <div class="balance-grid">
+                    <div class="balance-card">
+                        <h4>Par département - IT</h4>
+                        <div class="balance-item">
+                            <span class="balance-label">Congés payés</span>
+                            <span class="balance-days">25 jours</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">Pris</span>
+                            <span class="balance-days negative">-15 jours</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">Restants</span>
+                            <span class="balance-days positive">10 jours</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">RTT</span>
+                            <span class="balance-days">8 jours</span>
+                        </div>
+                    </div>
+                    
+                    <div class="balance-card">
+                        <h4>Marie Dubois</h4>
+                        <div class="balance-item">
+                            <span class="balance-label">Congés payés</span>
+                            <span class="balance-days">25 jours</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">Pris cette année</span>
+                            <span class="balance-days negative">-12 jours</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">Planifiés</span>
+                            <span class="balance-days negative">-5 jours</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">Disponibles</span>
+                            <span class="balance-days positive" style="color: var(--success-color); font-size: 18px;">8 jours</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Données des congés
+        const leaveData = [
+            {
+                id: 1,
+                employee: "Marie Dubois",
+                department: "IT",
+                type: "Congés payés",
+                startDate: "15/04/2024",
+                endDate: "22/04/2024",
+                duration: 6,
+                status: "approved",
+                initials: "MD"
+            },
+            {
+                id: 2,
+                employee: "Thomas Martin",
+                department: "IT",
+                type: "RTT",
+                startDate: "10/04/2024",
+                endDate: "11/04/2024",
+                duration: 2,
+                status: "pending",
+                initials: "TM"
+            },
+            {
+                id: 3,
+                employee: "Sophie Bernard",
+                department: "RH",
+                type: "Congés payés",
+                startDate: "02/05/2024",
+                endDate: "10/05/2024",
+                duration: 7,
+                status: "pending",
+                initials: "SB"
+            },
+            {
+                id: 4,
+                employee: "Jean Petit",
+                department: "Ventes",
+                type: "Maladie",
+                startDate: "05/04/2024",
+                endDate: "08/04/2024",
+                duration: 2,
+                status: "approved",
+                initials: "JP"
+            },
+            {
+                id: 5,
+                employee: "Julie Laurent",
+                department: "Design",
+                type: "Congés payés",
+                startDate: "25/04/2024",
+                endDate: "30/04/2024",
+                duration: 4,
+                status: "rejected",
+                initials: "JL"
+            }
+        ];
+
+        // Données pour le calendrier
+        const leaveEvents = [
+            { date: 15, employee: "Marie D", type: "CP" },
+            { date: 16, employee: "Marie D", type: "CP" },
+            { date: 10, employee: "Thomas M", type: "RTT" },
+            { date: 11, employee: "Thomas M", type: "RTT" },
+            { date: 5, employee: "Jean P", type: "Maladie" }
+        ];
+
+        // Fonction pour générer le tableau des congés
+        function renderLeaveTable(data) {
+            const tbody = document.querySelector('#leaveTable tbody');
+            tbody.innerHTML = '';
+            
+            data.forEach(item => {
+                let statusClass = '';
+                let statusText = '';
+                
+                switch(item.status) {
+                    case 'approved':
+                        statusClass = 'status-approved';
+                        statusText = 'Approuvé';
+                        break;
+                    case 'pending':
+                        statusClass = 'status-pending';
+                        statusText = 'En attente';
+                        break;
+                    case 'rejected':
+                        statusClass = 'status-rejected';
+                        statusText = 'Rejeté';
+                        break;
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="employee-cell">
+                            <div class="employee-avatar-small">${item.initials}</div>
+                            <div>
+                                <strong>${item.employee}</strong><br>
+                                <small style="color: var(--text-secondary);">${item.department}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${item.type}</td>
+                    <td class="leave-dates">${item.startDate} - ${item.endDate}</td>
+                    <td class="leave-duration">${item.duration} jours</td>
+                    <td>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="table-btn" onclick="viewLeave(${item.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            ${item.status === 'pending' ? `
+                                <button class="table-btn" onclick="approveLeave(${item.id})" style="color: var(--success-color);">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="table-btn" onclick="rejectLeave(${item.id})" style="color: var(--danger-color);">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Mettre à jour les statistiques
+            document.querySelectorAll('.stat-number')[0].textContent = 
+                data.filter(item => item.status === 'approved').length;
+            document.querySelectorAll('.stat-number')[1].textContent = 
+                data.filter(item => item.status === 'pending').length;
+        }
+
+        // Fonction pour générer le calendrier
+        function generateCalendar() {
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+            
+            // En-têtes des jours
+            const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+            days.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'calendar-day-header';
+                header.textContent = day;
+                calendarGrid.appendChild(header);
+            });
+            
+            // Jours du mois (simplifié pour avril 2024)
+            // 1er avril = lundi
+            const today = new Date().getDate();
+            const totalDays = 30;
+            
+            for (let day = 1; day <= totalDays; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                if (day === today) {
+                    dayElement.style.background = 'rgba(16, 185, 129, 0.1)';
+                    dayElement.style.borderColor = 'var(--success-color)';
+                }
+                
+                dayElement.innerHTML = `<div class="day-number">${day}</div>`;
+                
+                // Ajouter les événements de congés
+                const events = leaveEvents.filter(event => event.date === day);
+                events.forEach(event => {
+                    const eventElement = document.createElement('div');
+                    eventElement.className = 'leave-event';
+                    eventElement.textContent = `${event.employee} - ${event.type}`;
+                    dayElement.appendChild(eventElement);
+                });
+                
+                // Marquer le 1er mai (férié)
+                if (day === 1) {
+                    const holiday = document.createElement('div');
+                    holiday.className = 'leave-event today';
+                    holiday.textContent = '1er Mai - Férié';
+                    dayElement.appendChild(holiday);
+                }
+                
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // Fonctions de filtrage
+        function filterByStatus(status) {
+            if (status === 'all') {
+                renderLeaveTable(leaveData);
+                return;
+            }
+            
+            const filteredData = leaveData.filter(item => item.status === status);
+            renderLeaveTable(filteredData);
+        }
+
+        function filterByDepartment(department) {
+            if (department === 'all') {
+                renderLeaveTable(leaveData);
+                return;
+            }
+            
+            const filteredData = leaveData.filter(item => 
+                item.department.toLowerCase().includes(department)
+            );
+            renderLeaveTable(filteredData);
+        }
+
+        // Fonctions de gestion
+        function viewLeave(id) {
+            const item = leaveData.find(l => l.id === id);
+            alert(`Détails du congé:\n\nEmployé: ${item.employee}\nType: ${item.type}\nPériode: ${item.startDate} - ${item.endDate}\nDurée: ${item.duration} jours\nStatut: ${item.status}`);
+        }
+
+        function approveLeave(id) {
+            if (confirm('Approuver cette demande de congé ?')) {
+                alert(`Congé ${id} approuvé avec succès`);
+                // Dans une vraie application, mettre à jour les données
+            }
+        }
+
+        function rejectLeave(id) {
+            if (confirm('Rejeter cette demande de congé ?')) {
+                alert(`Congé ${id} rejeté`);
+                // Dans une vraie application, mettre à jour les données
+            }
+        }
+
+        function requestLeave() {
+            alert('Créer une nouvelle demande de congé');
+        }
+
+        function exportLeaves() {
+            alert('Exportation des congés en cours...');
+        }
+
+        function bulkApprove() {
+            if (confirm('Approuver toutes les demandes en attente ?')) {
+                alert('Toutes les demandes en attente ont été approuvées');
+            }
+        }
+
+        function previousMonth() {
+            alert('Naviguer vers le mois précédent');
+        }
+
+        function nextMonth() {
+            alert('Naviguer vers le mois suivant');
+        }
+
+        // Dark mode
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.checked = true;
+        }
+        
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        });
+
+        // Mobile menu
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            renderLeaveTable(leaveData);
+            generateCalendar();
+        });
+    </script>
+</body>
+</html>

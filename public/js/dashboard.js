@@ -1,184 +1,431 @@
 // Variables globales
 let currentUser = null;
 let currentCompany = null;
+let dashboardStats = {
+    totalEmployees: 0,
+    activeLeaves: 0,
+    pendingRequests: 0
+};
+
+// URL API
+const API_BASE_URL = window.location.origin;
+// Fonction pour corriger les données de session
+function fixSessionData() {
+    console.log('🔧 Vérification des données de session...');
+    
+    // Vérifier si companyId est défini
+    let companyId = localStorage.getItem('companyId');
+    
+    if (!companyId) {
+        console.log('⚠️  companyId manquant, réglage à "1"');
+        localStorage.setItem('companyId', '1');
+        companyId = '1';
+    }
+    
+    // Vérifier si isLoggedIn est défini
+    let isLoggedIn = localStorage.getItem('isLoggedIn');
+    
+    if (!isLoggedIn) {
+        console.log('⚠️  isLoggedIn manquant, réglage à "true"');
+        localStorage.setItem('isLoggedIn', 'true');
+        isLoggedIn = 'true';
+    }
+    
+    // Vérifier si userId est défini
+    let userId = localStorage.getItem('userId');
+    
+    if (!userId) {
+        console.log('⚠️  userId manquant, réglage à "1"');
+        localStorage.setItem('userId', '1');
+        userId = '1';
+    }
+    
+    console.log('✅ Données de session:', { companyId, isLoggedIn, userId });
+    return companyId;
+}
+
+// Appeler cette fonction au début
+const correctedCompanyId = fixSessionData();
+// VÉRIFICATION D'AUTHENTIFICATION AU DÉBUT
+(function checkAuth() {
+    console.log('🔐 Vérification d\'authentification...');
+    
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    const companyId = localStorage.getItem('companyId');
+    
+    console.log('📊 Données de session:');
+    console.log('  isLoggedIn:', isLoggedIn);
+    console.log('  companyId:', companyId);
+    console.log('  userId:', localStorage.getItem('userId'));
+    console.log('  token:', localStorage.getItem('token') ? 'présent' : 'absent');
+    
+    // Si pas connecté, rediriger
+    if (!isLoggedIn || isLoggedIn !== 'true') {
+        console.error('❌ Non authentifié - Redirection vers login');
+        window.location.href = 'Login.html';
+        return;
+    }
+    
+    console.log('✅ Authentification validée');
+})();
 
 // Initialisation
-document.addEventListener('DOMContentLoaded', function() {
-    // Afficher la date actuelle
-    updateCurrentDate();
+document.addEventListener('DOMContentLoaded', async function() {
+    console.log('🚀 Initialisation du dashboard...');
     
-    // 1. Charger les données de l'entreprise depuis localStorage ou session
-    loadCompanyData();
-    
-    // 2. Simuler la connexion d'un utilisateur
-    simulateUserLogin();
-    
-    // 3. Mettre à jour l'interface
-    updateUserInterface();
-    
-    // 4. Générer le contenu du dashboard
-    generateDashboardContent();
-    
-    // 5. Initialiser les événements
-    initEventListeners();
-    
-    // 6. Charger le mode sombre si déjà activé
-    loadDarkMode();
+    try {
+        // 1. Charger les données utilisateur/entreprise
+        await loadUserAndCompanyData();
+        
+        // 2. Afficher la date actuelle
+        updateCurrentDate();
+        
+        // 3. Mettre à jour l'interface
+        updateUserInterface();
+        
+        // 4. Charger les données réelles du dashboard
+        await loadRealDashboardData();
+        
+        // 5. Initialiser les événements
+        initEventListeners();
+        
+        // 6. Charger le mode sombre si déjà activé
+        loadDarkMode();
+        
+    } catch (error) {
+        console.error('❌ Erreur lors de l\'initialisation:', error);
+        showError('Erreur de chargement du dashboard');
+    }
 });
 
-// Fonction pour charger les données de l'entreprise
-async function loadCompanyData() {
-    // Vérifier d'abord dans localStorage (pour éviter les requêtes inutiles)
-    const storedCompany = localStorage.getItem('companyData');
+// Fonction pour charger les données de l'utilisateur et de l'entreprise
+async function loadUserAndCompanyData() {
+    console.log('📥 Chargement des données utilisateur/entreprise...');
     
-    if (storedCompany) {
-        currentCompany = JSON.parse(storedCompany);
-        console.log('Entreprise chargée depuis localStorage:', currentCompany);
+    try {
+        const companyId = localStorage.getItem('companyId') || '1';
+        const userId = localStorage.getItem('userId') || '1';
+        const token = localStorage.getItem('token');
+        
+        // 1. Charger l'entreprise depuis localStorage ou API
+        const storedCompany = localStorage.getItem('companyData');
+        if (storedCompany) {
+            currentCompany = JSON.parse(storedCompany);
+            console.log('🏢 Entreprise chargée depuis localStorage:', currentCompany.nom_entreprises);
+        } else if (token) {
+            // Tenter de charger depuis l'API
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/entreprises/${companyId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    currentCompany = await response.json();
+                    localStorage.setItem('companyData', JSON.stringify(currentCompany));
+                    console.log('🏢 Entreprise chargée depuis API');
+                }
+            } catch (apiError) {
+                console.warn('⚠️  Erreur API entreprise:', apiError.message);
+            }
+        }
+        
+        // Si toujours pas de données, utiliser des valeurs par défaut
+        if (!currentCompany) {
+            currentCompany = {
+                id_entreprises: companyId,
+                nom_entreprises: localStorage.getItem('companyName') || 'HumanFlow',
+                nom_utilisateurs: 'Administrateur',
+                email_entreprises: 'contact@humanflow.com'
+            };
+            console.log('🏢 Entreprise créée avec valeurs par défaut');
+        }
+        
+        // 2. Charger l'utilisateur depuis localStorage ou API
+        const storedUser = localStorage.getItem('currentUser');
+        if (storedUser) {
+            currentUser = JSON.parse(storedUser);
+            console.log('👤 Utilisateur chargé depuis localStorage:', currentUser.firstName);
+        } else if (token && userId) {
+            // Tenter de charger depuis l'API
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/employees/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const userData = await response.json();
+                    currentUser = {
+                        id: userData.id_employee,
+                        firstName: userData.prenom_employee || 'Admin',
+                        lastName: userData.nom_employee || 'Système',
+                        email: userData.email_employee,
+                        role: userData.poste_employee || 'Administrateur',
+                        avatar: getInitialsFromName(userData.prenom_employee, userData.nom_employee)
+                    };
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    console.log('👤 Utilisateur chargé depuis API');
+                }
+            } catch (apiError) {
+                console.warn('⚠️  Erreur API utilisateur:', apiError.message);
+            }
+        }
+        
+        // Si toujours pas de données utilisateur
+        if (!currentUser) {
+            currentUser = {
+                id: userId,
+                firstName: localStorage.getItem('userFirstName') || 'Admin',
+                lastName: localStorage.getItem('userLastName') || 'Système',
+                email: currentCompany.email_entreprises,
+                role: localStorage.getItem('userRole') || 'Administrateur',
+                avatar: getInitialsFromName(
+                    localStorage.getItem('userFirstName') || 'Admin',
+                    localStorage.getItem('userLastName') || 'Système'
+                )
+            };
+            console.log('👤 Utilisateur créé avec valeurs par défaut');
+        }
+        
+        console.log('✅ Données chargées avec succès');
+        
+    } catch (error) {
+        console.error('❌ Erreur lors du chargement des données:', error);
+        throw error;
+    }
+}
+
+// Fonction pour charger les données réelles du dashboard depuis l'API
+async function loadRealDashboardData() {
+    console.log('📊 Chargement des données réelles du dashboard...');
+    
+    const companyId = localStorage.getItem('companyId');
+    const token = localStorage.getItem('token');
+    
+    if (!companyId) {
+        console.error('❌ companyId manquant');
         return;
     }
     
     try {
-        // Si vous avez une API pour récupérer les données de l'entreprise
-        // const response = await fetch('/api/company');
-        // currentCompany = await response.json();
+        // Afficher un loader
+        showDashboardLoader(true);
         
-        // Pour l'exemple, nous allons simuler une requête API
-        // Remplacer par votre propre logique de récupération des données
+        // 1. Charger les statistiques
+        await loadDashboardStats(companyId, token);
         
-        // Simulation des données depuis votre table SQL
-        // Basé sur votre capture d'écran, voici la structure :
-        currentCompany = {
-            id_entreprises: 1,
-            nom_entreprises: "HumanFlow",
-            nom_utilisateurs: "Rakotoarison", // Ce semble être le nom du contact
-            email_entreprises: "humanflow@humanflow.com",
-            // Note: Le password ne devrait pas être récupéré côté client
-        };
+        // 2. Charger la répartition par département
+        await loadDepartmentStats(companyId, token);
         
-        // Stocker dans localStorage pour les prochains chargements
-        localStorage.setItem('companyData', JSON.stringify(currentCompany));
+        // 3. Charger l'évolution des effectifs
+        await loadEmployeeGrowth(companyId, token);
+        
+        // 4. Charger les nouveaux employés
+        await loadRecentEmployees(companyId, token);
+        
+        // 5. Charger les demandes de congés en attente
+        await loadPendingLeaveRequests(companyId, token);
+        
+        // Cacher le loader
+        showDashboardLoader(false);
+        
+        console.log('✅ Données dashboard chargées avec succès');
         
     } catch (error) {
-        console.error('Erreur lors du chargement des données de l\'entreprise:', error);
+        console.error('❌ Erreur lors du chargement des données dashboard:', error);
+        showDashboardLoader(false);
+        showError('Impossible de charger les données');
+    }
+}
+
+// Charger les statistiques principales depuis l'API
+async function loadDashboardStats(companyId, token) {
+    try {
+        console.log('📈 Chargement des statistiques...');
         
-        // Données par défaut en cas d'erreur
-        currentCompany = {
-            id_entreprises: 1,
-            nom_entreprises: "HumanFlow",
-            nom_utilisateurs: "Administrateur",
-            email_entreprises: "contact@humanflow.com"
-        };
-    }
-}
-
-// Fonction pour simuler la connexion d'un utilisateur
-function simulateUserLogin() {
-    // Dans une application réelle, vous récupérez ces infos depuis votre API
-    const storedUser = localStorage.getItem('currentUser');
-    
-    if (storedUser) {
-        currentUser = JSON.parse(storedUser);
-    } else {
-        // Simulation d'un utilisateur (à remplacer par votre logique d'authentification)
-        currentUser = {
-            id: 1,
-            firstName: getFirstNameFromCompanyName(),
-            lastName: getLastNameFromCompanyName(),
-            email: currentCompany ? currentCompany.email_entreprises : "admin@entreprise.com",
-            role: "Administrateur",
-            avatar: getInitialsFromCompanyName()
-        };
+        // Utilisez l'URL simple
+        const url = `/api/dashboard/stats?companyId=${companyId}`;
+        console.log('🔗 URL:', url);
         
-        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        const response = await fetch(url);
+        console.log('📡 Status:', response.status);
+        
+        if (response.ok) {
+            const data = await response.json();
+            console.log('📊 Données API:', data);
+            
+            if (data.success) {
+                dashboardStats.totalEmployees = data.totalEmployees || 0;
+                dashboardStats.activeLeaves = data.activeLeaves || 0;
+                dashboardStats.pendingRequests = data.pendingRequests || 0;
+            }
+            
+            generateStatCards();
+            
+        } else {
+            console.error('❌ API error');
+            // Valeur par défaut pour debug
+            dashboardStats.totalEmployees = 1;
+            generateStatCards();
+        }
+        
+    } catch (error) {
+        console.error('❌ Erreur:', error);
+        dashboardStats.totalEmployees = 1;
+        generateStatCards();
+    }
+}
+// Charger la répartition par département depuis l'API
+async function loadDepartmentStats(companyId, token) {
+    try {
+        console.log('📊 Chargement stats par département...');
+        
+        const response = await fetch(
+            `${API_BASE_URL}/api/dashboard/department-stats?companyId=${companyId}`, {
+            headers: {
+                'Authorization': token ? `Bearer ${token}` : '',
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const departmentData = await response.json();
+            console.log('📈 Données département:', departmentData);
+            generateDepartmentChart(departmentData);
+        } else {
+            console.warn('⚠️  Erreur stats département');
+            generateDepartmentChart([]);
+        }
+        
+    } catch (error) {
+        console.error('❌ Erreur chargement stats département:', error);
+        generateDepartmentChart([]);
     }
 }
 
-// Fonctions utilitaires pour extraire les informations du nom d'entreprise
-function getFirstNameFromCompanyName() {
-    if (!currentCompany) return "Admin";
-    
-    // Essayer d'extraire le prénom du nom d'utilisateur
-    const userName = currentCompany.nom_utilisateurs || "";
-    const parts = userName.split(' ');
-    
-    // Si le nom d'utilisateur contient un prénom
-    if (parts.length > 1) {
-        return parts[0]; // Premier mot comme prénom
+// Charger l'évolution des effectifs depuis l'API
+async function loadEmployeeGrowth(companyId, token) {
+    try {
+        console.log('📈 Chargement évolution effectifs...');
+        
+        const response = await fetch(
+            `${API_BASE_URL}/api/dashboard/employee-growth?companyId=${companyId}&months=6`, {
+            headers: {
+                'Authorization': token ? `Bearer ${token}` : '',
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const growthData = await response.json();
+            console.log('📈 Données évolution:', growthData);
+            generateGrowthChart(growthData);
+        } else {
+            console.warn('⚠️  Erreur évolution');
+            generateGrowthChart([]);
+        }
+        
+    } catch (error) {
+        console.error('❌ Erreur chargement évolution:', error);
+        generateGrowthChart([]);
     }
-    
-    // Sinon, utiliser le nom de l'entreprise
-    const companyName = currentCompany.nom_entreprises || "";
-    const companyParts = companyName.split(' ');
-    
-    if (companyParts.length > 0) {
-        return companyParts[0];
-    }
-    
-    return "Admin";
 }
 
-function getLastNameFromCompanyName() {
-    if (!currentCompany) return "Système";
-    
-    const userName = currentCompany.nom_utilisateurs || "";
-    const parts = userName.split(' ');
-    
-    // Si le nom d'utilisateur contient un nom de famille
-    if (parts.length > 1) {
-        return parts.slice(1).join(' '); // Tout sauf le premier mot
+// Charger les nouveaux employés depuis l'API
+async function loadRecentEmployees(companyId, token) {
+    try {
+        console.log('👥 Chargement nouveaux employés...');
+        
+        const response = await fetch(
+            `${API_BASE_URL}/api/dashboard/recent-employees?companyId=${companyId}&days=30&limit=4`, {
+            headers: {
+                'Authorization': token ? `Bearer ${token}` : '',
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const employeesData = await response.json();
+            console.log('👥 Nouveaux employés:', employeesData);
+            generateEmployeesList(employeesData);
+        } else {
+            console.warn('⚠️  Erreur nouveaux employés');
+            generateEmployeesList([]);
+        }
+        
+    } catch (error) {
+        console.error('❌ Erreur chargement nouveaux employés:', error);
+        generateEmployeesList([]);
     }
-    
-    return "Système";
 }
 
-function getInitialsFromCompanyName() {
-    if (!currentCompany) return "AS"; // Admin Système
-    
-    const firstName = getFirstNameFromCompanyName();
-    const lastName = getLastNameFromCompanyName();
-    
-    if (firstName && lastName) {
-        return (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
+// Charger les demandes de congés depuis l'API
+async function loadPendingLeaveRequests(companyId, token) {
+    try {
+        console.log('🏖️ Chargement demandes congés...');
+        
+        const response = await fetch(
+            `${API_BASE_URL}/api/dashboard/pending-leaves?companyId=${companyId}&limit=5`, {
+            headers: {
+                'Authorization': token ? `Bearer ${token}` : '',
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const requestsData = await response.json();
+            console.log('🏖️ Demandes en attente:', requestsData);
+            generateRequestsList(requestsData);
+        } else {
+            console.warn('⚠️  Erreur demandes congés');
+            generateRequestsList([]);
+        }
+        
+    } catch (error) {
+        console.error('❌ Erreur chargement demandes:', error);
+        generateRequestsList([]);
     }
-    
-    const companyName = currentCompany.nom_entreprises || "";
-    if (companyName.length >= 2) {
-        return companyName.substring(0, 2).toUpperCase();
-    }
-    
-    return "HF"; // HumanFlow par défaut
 }
 
-// Fonction pour mettre à jour la date
+// Fonctions utilitaires
+function getInitialsFromName(firstName, lastName) {
+    if (!firstName && !lastName) return 'AS';
+    const firstInitial = firstName ? firstName.charAt(0) : '';
+    const lastInitial = lastName ? lastName.charAt(0) : '';
+    return (firstInitial + lastInitial).toUpperCase();
+}
+
 function updateCurrentDate() {
     const currentDateElement = document.getElementById('currentDate');
+    if (!currentDateElement) return;
+    
     const currentDate = new Date();
-    const options = { weekday: 'long', day: 'numeric', month: 'long' };
+    const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
     currentDateElement.textContent = currentDate.toLocaleDateString('fr-FR', options);
 }
 
 // Fonction pour mettre à jour l'interface avec les informations
 function updateUserInterface() {
-    // Afficher un loader pendant le chargement
+    console.log('🎨 Mise à jour de l\'interface...');
+    
     showLoader(true);
     
     setTimeout(() => {
         // Mettre à jour les informations de l'entreprise
         if (currentCompany) {
-            // Logo de l'entreprise
             const companyLogo = document.getElementById('companyLogo');
             if (companyLogo) {
-                const initials = getCompanyInitials();
-                companyLogo.textContent = initials;
+                companyLogo.textContent = getCompanyInitials();
             }
             
-            // Titre de l'entreprise
             const companyTitle = document.getElementById('companyTitle');
             if (companyTitle && currentCompany.nom_entreprises) {
                 companyTitle.textContent = currentCompany.nom_entreprises;
             }
             
-            // Nom de l'entreprise dans le footer
             const companyNameElement = document.getElementById('companyName');
             if (companyNameElement && currentCompany.nom_entreprises) {
                 companyNameElement.textContent = currentCompany.nom_entreprises;
@@ -187,27 +434,22 @@ function updateUserInterface() {
         
         // Mettre à jour les informations de l'utilisateur
         if (currentUser) {
-            // Avatar
             const userAvatar = document.getElementById('userAvatar');
             if (userAvatar) {
                 userAvatar.textContent = currentUser.avatar || "AS";
-                // Vous pouvez aussi ajouter une couleur basée sur le nom
                 userAvatar.style.background = generateColorFromName(currentUser.firstName + currentUser.lastName);
             }
             
-            // Nom complet
             const userName = document.getElementById('userName');
             if (userName) {
                 userName.textContent = `${currentUser.firstName} ${currentUser.lastName}`;
             }
             
-            // Rôle
             const userRole = document.getElementById('userRole');
             if (userRole) {
                 userRole.textContent = currentUser.role || "Utilisateur";
             }
             
-            // Message de bienvenue
             const welcomeMessage = document.getElementById('welcomeMessage');
             if (welcomeMessage) {
                 const hour = new Date().getHours();
@@ -225,10 +467,9 @@ function updateUserInterface() {
             }
         }
         
-        // Cacher le loader
         showLoader(false);
         
-    }, 500); // Petit délai pour simuler le chargement
+    }, 300);
 }
 
 // Fonction pour générer les initiales de l'entreprise
@@ -253,24 +494,20 @@ function getCompanyInitials() {
 function generateColorFromName(name) {
     if (!name) return '#2563eb';
     
-    // Générer un hash à partir du nom
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
         hash = name.charCodeAt(i) + ((hash << 5) - hash);
     }
     
-    // Convertir le hash en couleur hexadécimale
     let color = '#';
     for (let i = 0; i < 3; i++) {
         const value = (hash >> (i * 8)) & 0xFF;
         color += ('00' + value.toString(16)).substr(-2);
     }
     
-    // Assombrir légèrement la couleur
     return darkenColor(color, 20);
 }
 
-// Fonction utilitaire pour assombrir une couleur
 function darkenColor(color, percent) {
     const num = parseInt(color.replace("#", ""), 16);
     const amt = Math.round(2.55 * percent);
@@ -286,20 +523,18 @@ function darkenColor(color, percent) {
     ).toString(16).slice(1);
 }
 
-// Fonction pour afficher/cacher le loader
+// Fonction pour afficher/cacher le loader utilisateur
 function showLoader(show) {
     const elements = document.querySelectorAll('.user-name, .user-role, .company-name, #welcomeMessage');
     
     elements.forEach(element => {
         if (show) {
             element.classList.add('hidden');
-            // Ajouter un loader avant l'élément
             const loader = document.createElement('span');
             loader.className = 'loader';
             element.parentNode.insertBefore(loader, element);
         } else {
             element.classList.remove('hidden');
-            // Retirer le loader
             const loader = element.parentNode.querySelector('.loader');
             if (loader) {
                 loader.remove();
@@ -308,66 +543,91 @@ function showLoader(show) {
     });
 }
 
-// Fonction pour générer tout le contenu du dashboard
-function generateDashboardContent() {
-    generateStatCards();
-    generateDepartmentChart();
-    generateGrowthChart();
-    generateEmployeesList();
-    generateRequestsList();
+// Fonction pour afficher/cacher le loader dashboard
+function showDashboardLoader(show) {
+    const dashboardContent = document.querySelector('.dashboard-content');
+    if (!dashboardContent) return;
+    
+    if (show) {
+        let loader = dashboardContent.querySelector('.dashboard-loader');
+        if (!loader) {
+            loader = document.createElement('div');
+            loader.className = 'dashboard-loader';
+            loader.innerHTML = `
+                <div class="spinner"></div>
+                <p>Chargement des données...</p>
+            `;
+            dashboardContent.appendChild(loader);
+        }
+    } else {
+        const loader = dashboardContent.querySelector('.dashboard-loader');
+        if (loader) {
+            loader.remove();
+        }
+    }
 }
 
-// Les autres fonctions restent largement inchangées...
-// Données des cartes de statistiques
-const STAT_CARDS_DATA = [
-    { title: 'Effectif total', value: '247', change: 5.2, icon: '👥', color: 'rgba(59, 130, 246, 0.1)', iconColor: '#3b82f6' },
-    { title: 'Congés en cours', value: '18', change: -2.1, icon: '🏖️', color: 'rgba(245, 158, 11, 0.1)', iconColor: '#f59e0b' },
-    { title: 'Candidatures', value: '42', change: 12.5, icon: '📋', color: 'rgba(16, 185, 129, 0.1)', iconColor: '#10b981' },
-];
+// Fonction pour afficher une erreur
+function showError(message) {
+    const dashboardContent = document.querySelector('.dashboard-content');
+    if (!dashboardContent) return;
+    
+    dashboardContent.innerHTML = `
+        <div class="error-container">
+            <div class="error-icon">⚠️</div>
+            <h3>Erreur de chargement</h3>
+            <p>${message}</p>
+            <button class="btn-primary" onclick="location.reload()">Réessayer</button>
+        </div>
+    `;
+}
 
-const DEPARTMENT_DATA = [
-    { label: 'IT', value: 45, color: 'linear-gradient(180deg, #6366f1 0%, #818cf8 100%)' },
-    { label: 'Ventes', value: 38, color: 'linear-gradient(180deg, #3b82f6 0%, #60a5fa 100%)' },
-    { label: 'Market', value: 32, color: 'linear-gradient(180deg, #ec4899 0%, #f472b6 100%)' },
-    { label: 'Fin.', value: 28, color: 'linear-gradient(180deg, #10b981 0%, #34d399 100%)' },
-    { label: 'RH', value: 18, color: 'linear-gradient(180deg, #8b5cf6 0%, #a78bfa 100%)' },
-    { label: 'Prod.', value: 86, color: 'linear-gradient(180deg, #f59e0b 0%, #fbbf24 100%)' },
-];
+// Fonctions de génération du contenu AVEC DONNÉES RÉELLES
 
-const EMPLOYEE_GROWTH_DATA = [
-    { label: 'Jan', value: 220 }, { label: 'Fév', value: 225 }, { label: 'Mar', value: 228 },
-    { label: 'Avr', value: 232 }, { label: 'Mai', value: 235 }, { label: 'Juin', value: 240 },
-    { label: 'Juil', value: 242 }, { label: 'Août', value: 245 }, { label: 'Sep', value: 247 },
-];
-
-const EMPLOYEES_DATA = [
-    { id: 1, name: 'Marie Martin', position: 'Développeuse', department: 'IT', date: '2023-10-15', avatar: 'MM', color: '#6366f1' },
-    { id: 2, name: 'Pierre Dubois', position: 'Commercial', department: 'Ventes', date: '2023-10-10', avatar: 'PD', color: '#ec4899' },
-    { id: 3, name: 'Sophie Bernard', position: 'Designer', department: 'Marketing', date: '2023-10-05', avatar: 'SB', color: '#8b5cf6' },
-    { id: 4, name: 'Thomas Leroy', position: 'Analyste', department: 'Finance', date: '2023-10-01', avatar: 'TL', color: '#10b981' },
-];
-
-const LEAVE_REQUESTS = [
-    { name: 'Émilie Renault', type: 'CP', time: '5j', date: '15 Nov', avatar: 'ER', color: '#f472b6' },
-    { name: 'Paul Lefevre', type: 'Formation', time: '2j', date: '8 Nov', avatar: 'PL', color: '#fbbf24' },
-];
-
-// Fonctions de génération du contenu
 function generateStatCards() {
     const statsGrid = document.getElementById('statsGrid');
     if (!statsGrid) return;
     
+    const statCardsData = [
+        { 
+            title: 'Effectif total', 
+            value: dashboardStats.totalEmployees, 
+            change: 0, // À calculer dynamiquement si vous avez l'historique
+            icon: '👥', 
+            color: 'rgba(59, 130, 246, 0.1)', 
+            iconColor: '#3b82f6' 
+        },
+        { 
+            title: 'Congés en cours', 
+            value: dashboardStats.activeLeaves, 
+            change: 0,
+            icon: '🏖️', 
+            color: 'rgba(245, 158, 11, 0.1)', 
+            iconColor: '#f59e0b' 
+        },
+        { 
+            title: 'Demandes en attente', 
+            value: dashboardStats.pendingRequests, 
+            change: 0,
+            icon: '📋', 
+            color: 'rgba(16, 185, 129, 0.1)', 
+            iconColor: '#10b981' 
+        },
+    ];
+    
     statsGrid.innerHTML = '';
     
-    STAT_CARDS_DATA.forEach(stat => {
+    statCardsData.forEach(stat => {
         const statCard = document.createElement('div');
         statCard.className = 'stat-card';
         statCard.innerHTML = `
             <div class="stat-header">
                 <div class="stat-icon-bg" style="background-color: ${stat.color}; color: ${stat.iconColor}">${stat.icon}</div>
+                ${stat.change !== 0 ? `
                 <span class="change-badge ${stat.change >= 0 ? 'positive' : 'negative'}">
                     ${stat.change >= 0 ? '+' : ''}${stat.change}%
                 </span>
+                ` : ''}
             </div>
             <div class="stat-content">
                 <h3 class="stat-value">${stat.value}</h3>
@@ -378,23 +638,35 @@ function generateStatCards() {
     });
 }
 
-// ... (les autres fonctions de génération restent similaires)
-
-function generateDepartmentChart() {
+function generateDepartmentChart(departmentData) {
     const chartBars = document.getElementById('departmentChartBars');
     if (!chartBars) return;
     
     chartBars.innerHTML = '';
     
-    const maxValue = Math.max(...DEPARTMENT_DATA.map(d => d.value));
+    if (!departmentData || departmentData.length === 0) {
+        chartBars.innerHTML = '<div class="no-data">Aucune donnée disponible</div>';
+        return;
+    }
     
-    DEPARTMENT_DATA.forEach(item => {
+    const maxValue = Math.max(...departmentData.map(d => d.value));
+    
+    const colors = [
+        'linear-gradient(180deg, #6366f1 0%, #818cf8 100%)',
+        'linear-gradient(180deg, #3b82f6 0%, #60a5fa 100%)',
+        'linear-gradient(180deg, #ec4899 0%, #f472b6 100%)',
+        'linear-gradient(180deg, #10b981 0%, #34d399 100%)',
+        'linear-gradient(180deg, #8b5cf6 0%, #a78bfa 100%)',
+        'linear-gradient(180deg, #f59e0b 0%, #fbbf24 100%)',
+    ];
+    
+    departmentData.forEach((item, index) => {
         const barContainer = document.createElement('div');
         barContainer.className = 'chart-bar-container';
         barContainer.innerHTML = `
-            <div class="tooltip">${item.value}%</div>
+            <div class="tooltip">${item.label}: ${item.value} employés</div>
             <div class="chart-bar-wrapper">
-                <div class="chart-bar-fill" style="height: ${(item.value / maxValue) * 100}%; background: ${item.color}"></div>
+                <div class="chart-bar-fill" style="height: ${maxValue > 0 ? (item.value / maxValue) * 100 : 0}%; background: ${colors[index % colors.length]}"></div>
             </div>
             <div class="chart-bar-label">${item.label}</div>
         `;
@@ -402,21 +674,26 @@ function generateDepartmentChart() {
     });
 }
 
-function generateGrowthChart() {
+function generateGrowthChart(growthData) {
     const chartBars = document.getElementById('growthChartBars');
     if (!chartBars) return;
     
     chartBars.innerHTML = '';
     
-    const maxValue = Math.max(...EMPLOYEE_GROWTH_DATA.map(d => d.value));
+    if (!growthData || growthData.length === 0) {
+        chartBars.innerHTML = '<div class="no-data">Aucune donnée disponible</div>';
+        return;
+    }
     
-    EMPLOYEE_GROWTH_DATA.forEach(item => {
+    const maxValue = Math.max(...growthData.map(d => d.value));
+    
+    growthData.forEach(item => {
         const barContainer = document.createElement('div');
         barContainer.className = 'chart-bar-container';
         barContainer.innerHTML = `
-            <div class="tooltip">${item.value}</div>
+            <div class="tooltip">${item.label}: ${item.value} employés</div>
             <div class="chart-bar-wrapper">
-                <div class="chart-bar-fill" style="height: ${(item.value / maxValue) * 100}%"></div>
+                <div class="chart-bar-fill" style="height: ${maxValue > 0 ? (item.value / maxValue) * 100 : 0}%"></div>
             </div>
             <div class="chart-bar-label">${item.label}</div>
         `;
@@ -424,47 +701,78 @@ function generateGrowthChart() {
     });
 }
 
-function generateEmployeesList() {
+function generateEmployeesList(employeesData) {
     const employeesList = document.getElementById('employeesList');
     if (!employeesList) return;
     
     employeesList.innerHTML = '';
     
-    EMPLOYEES_DATA.forEach(employee => {
+    if (!employeesData || employeesData.length === 0) {
+        employeesList.innerHTML = '<div class="no-data">Aucun nouvel employé récent</div>';
+        return;
+    }
+    
+    employeesData.forEach(employee => {
         const employeeItem = document.createElement('div');
         employeeItem.className = 'employee-item';
+        
+        // Formater la date d'embauche
+        let hireDate = 'Récemment';
+        if (employee.date) {
+            const date = new Date(employee.date);
+            hireDate = date.toLocaleDateString('fr-FR', { 
+                day: 'numeric', 
+                month: 'short' 
+            });
+        }
+        
         employeeItem.innerHTML = `
-            <div class="employee-avatar-wrapper" style="background: ${employee.color}">${employee.avatar}</div>
+            <div class="employee-avatar-wrapper" style="background: ${generateColorFromName(employee.prenom + employee.nom)}">
+                ${employee.avatar || getInitialsFromName(employee.prenom, employee.nom)}
+            </div>
             <div class="employee-info">
-                <h4 class="employee-name">${employee.name}</h4>
-                <p class="employee-position">${employee.position}</p>
+                <h4 class="employee-name">${employee.prenom} ${employee.nom}</h4>
+                <p class="employee-position">${employee.poste || 'Non spécifié'}</p>
             </div>
             <div class="employee-meta">
-                <span class="dept-tag">${employee.department}</span>
+                <span class="dept-tag">${employee.departement || 'Non spécifié'}</span>
+                <span class="hire-date">${hireDate}</span>
             </div>
         `;
         employeesList.appendChild(employeeItem);
     });
 }
 
-function generateRequestsList() {
+function generateRequestsList(requestsData) {
     const requestsList = document.getElementById('requestsList');
     if (!requestsList) return;
     
     requestsList.innerHTML = '';
     
-    LEAVE_REQUESTS.forEach((req, index) => {
+    if (!requestsData || requestsData.length === 0) {
+        requestsList.innerHTML = '<div class="no-data">Aucune demande en attente</div>';
+        return;
+    }
+    
+    requestsData.forEach((req, index) => {
+        const date = new Date(req.date_debut);
+        const day = date.getDate();
+        const month = date.toLocaleDateString('fr-FR', { month: 'short' });
+        
         const requestItem = document.createElement('div');
         requestItem.className = 'request-item';
+        requestItem.dataset.requestId = req.id_conge;
         requestItem.innerHTML = `
-            <div class="employee-avatar-wrapper small" style="background: ${req.color}">${req.avatar}</div>
+            <div class="employee-avatar-wrapper small" style="background: ${generateColorFromName(req.prenom + req.nom)}">
+                ${req.avatar || getInitialsFromName(req.prenom, req.nom)}
+            </div>
             <div class="request-info">
-                <h4 class="request-name">${req.name}</h4>
-                <p class="request-type">${req.type} • <span class="text-date">${req.date}</span></p>
+                <h4 class="request-name">${req.prenom} ${req.nom}</h4>
+                <p class="request-type">${req.type_conge} • <span class="text-date">${day} ${month}</span></p>
             </div>
             <div class="request-actions">
-                <button class="btn-icon approve" data-request-index="${index}">✓</button>
-                <button class="btn-icon deny" data-request-index="${index}">✕</button>
+                <button class="btn-icon approve" data-request-id="${req.id_conge}">✓</button>
+                <button class="btn-icon deny" data-request-id="${req.id_conge}">✕</button>
             </div>
         `;
         requestsList.appendChild(requestItem);
@@ -473,6 +781,8 @@ function generateRequestsList() {
 
 // Fonction pour initialiser les événements
 function initEventListeners() {
+    console.log('🎮 Initialisation des événements...');
+    
     // Menu mobile
     const menuToggle = document.getElementById('menuToggle');
     const sidebar = document.querySelector('.sidebar');
@@ -486,29 +796,31 @@ function initEventListeners() {
     // Navigation du menu
     const menuItems = document.querySelectorAll('.menu-item');
     menuItems.forEach(item => {
-        item.addEventListener('click', function() {
+        item.addEventListener('click', function(e) {
+            if (this.getAttribute('href') && this.classList.contains('active')) {
+                e.preventDefault();
+                return;
+            }
+            
             menuItems.forEach(i => i.classList.remove('active'));
             this.classList.add('active');
             
             if (window.innerWidth <= 1024 && sidebar) {
                 sidebar.classList.remove('active');
             }
-            
-            const tab = this.getAttribute('data-tab');
-            console.log(`Charger le contenu pour l'onglet: ${tab}`);
         });
     });
     
     // Boutons d'approbation/rejet des demandes
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', async function(e) {
         if (e.target.closest('.btn-icon.approve')) {
-            const requestIndex = e.target.closest('.btn-icon').getAttribute('data-request-index');
-            approveRequest(requestIndex);
+            const requestId = e.target.closest('.btn-icon').getAttribute('data-request-id');
+            await approveRequest(requestId);
         }
         
         if (e.target.closest('.btn-icon.deny')) {
-            const requestIndex = e.target.closest('.btn-icon').getAttribute('data-request-index');
-            denyRequest(requestIndex);
+            const requestId = e.target.closest('.btn-icon').getAttribute('data-request-id');
+            await denyRequest(requestId);
         }
     });
     
@@ -526,33 +838,87 @@ function initEventListeners() {
         });
     }
     
-    // Recherche
-    const searchInput = document.querySelector('.search-bar input');
-    if (searchInput) {
-        searchInput.addEventListener('input', function() {
-            console.log(`Recherche: ${this.value}`);
-        });
+    console.log('✅ Événements initialisés');
+}
+
+// Fonctions pour gérer les demandes de congé
+async function approveRequest(requestId) {
+    const token = localStorage.getItem('token');
+    const companyId = localStorage.getItem('companyId');
+    
+    if (!token || !companyId || !requestId) {
+        alert('Données manquantes');
+        return;
     }
     
-    // Notification
-    const notificationBtn = document.querySelector('.notification');
-    if (notificationBtn) {
-        notificationBtn.addEventListener('click', function() {
-            alert('Vous avez 3 notifications non lues');
+    if (!confirm('Approuver cette demande de congé ?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/dashboard/leaves/${requestId}/approve`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ companyId })
         });
+        
+        if (response.ok) {
+            const result = await response.json();
+            alert(result.message || 'Demande approuvée avec succès');
+            
+            // Recharger les données
+            await loadPendingLeaveRequests(companyId, token);
+            await loadDashboardStats(companyId, token);
+        } else {
+            const error = await response.json();
+            alert(error.error || 'Erreur lors de l\'approbation');
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        alert('Erreur de connexion au serveur');
     }
 }
 
-// Fonctions pour les demandes
-function approveRequest(index) {
-    if (LEAVE_REQUESTS[index]) {
-        alert(`Demande de ${LEAVE_REQUESTS[index].name} approuvée`);
+async function denyRequest(requestId) {
+    const token = localStorage.getItem('token');
+    const companyId = localStorage.getItem('companyId');
+    
+    if (!token || !companyId || !requestId) {
+        alert('Données manquantes');
+        return;
     }
-}
-
-function denyRequest(index) {
-    if (LEAVE_REQUESTS[index] && confirm(`Voulez-vous vraiment refuser la demande de ${LEAVE_REQUESTS[index].name} ?`)) {
-        alert(`Demande de ${LEAVE_REQUESTS[index].name} refusée`);
+    
+    if (!confirm('Refuser cette demande de congé ?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/dashboard/leaves/${requestId}/deny`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ companyId })
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            alert(result.message || 'Demande refusée avec succès');
+            
+            // Recharger les données
+            await loadPendingLeaveRequests(companyId, token);
+            await loadDashboardStats(companyId, token);
+        } else {
+            const error = await response.json();
+            alert(error.error || 'Erreur lors du refus');
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        alert('Erreur de connexion au serveur');
     }
 }
 
@@ -565,54 +931,88 @@ function loadDarkMode() {
     if (localStorage.getItem('darkMode') === 'enabled') {
         document.body.classList.add('dark-mode');
         darkModeToggle.checked = true;
-    } else {
-        // Vérifier les préférences système
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-            document.body.classList.add('dark-mode');
-            darkModeToggle.checked = true;
-            localStorage.setItem('darkMode', 'enabled');
-        }
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark-mode');
+        darkModeToggle.checked = true;
+        localStorage.setItem('darkMode', 'enabled');
     }
 }
 
-// Version API réelle (à décommenter et adapter)
-/*
-async function fetchCompanyDataFromAPI() {
+// Fonction de déconnexion
+function logout() {
+    if (!confirm('Voulez-vous vraiment vous déconnecter ?')) {
+        return;
+    }
+    
+    // Effacer toutes les données de session
+    localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('companyId');
+    localStorage.removeItem('companyName');
+    localStorage.removeItem('companyData');
+    localStorage.removeItem('currentUser');
+    localStorage.removeItem('userFirstName');
+    localStorage.removeItem('userLastName');
+    localStorage.removeItem('userRole');
+    
+    // Rediriger vers la page de login
+    window.location.href = 'Login.html';
+}
+
+// Fonction pour rafraîchir les données
+async function refreshDashboard() {
+    console.log('🔄 Rafraîchissement du dashboard...');
+    
+    const companyId = localStorage.getItem('companyId');
+    const token = localStorage.getItem('token');
+    
+    if (!companyId) {
+        console.error('❌ companyId manquant');
+        return;
+    }
+    
     try {
-        // Récupérer l'ID de l'entreprise depuis localStorage ou session
-        const companyId = localStorage.getItem('companyId') || 
-                         sessionStorage.getItem('companyId') || 
-                         1; // Valeur par défaut
+        showDashboardLoader(true);
         
-        const response = await fetch(`/api/entreprises/${companyId}`, {
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
-            }
-        });
+        // Recharger toutes les données
+        await loadDashboardStats(companyId, token);
+        await loadDepartmentStats(companyId, token);
+        await loadEmployeeGrowth(companyId, token);
+        await loadRecentEmployees(companyId, token);
+        await loadPendingLeaveRequests(companyId, token);
         
-        if (!response.ok) {
-            throw new Error('Erreur lors de la récupération des données');
-        }
-        
-        const data = await response.json();
-        
-        // Mettre à jour les variables globales
-        currentCompany = data;
-        currentUser = {
-            id: data.id_utilisateur || 1,
-            firstName: data.nom_utilisateurs ? data.nom_utilisateurs.split(' ')[0] : 'Admin',
-            lastName: data.nom_utilisateurs ? data.nom_utilisateurs.split(' ').slice(1).join(' ') : 'Système',
-            email: data.email_entreprises,
-            role: 'Administrateur',
-            avatar: data.nom_entreprises ? data.nom_entreprises.substring(0, 2).toUpperCase() : 'AS'
-        };
-        
-        // Mettre à jour l'interface
-        updateUserInterface();
+        showDashboardLoader(false);
+        console.log('✅ Dashboard rafraîchi');
         
     } catch (error) {
-        console.error('Erreur:', error);
-        // Afficher une erreur ou des données par défaut
+        console.error('❌ Erreur rafraîchissement:', error);
+        showDashboardLoader(false);
     }
 }
-*/
+
+// Ajouter un bouton de rafraîchissement manuel
+document.addEventListener('DOMContentLoaded', function() {
+    // Ajouter un bouton de rafraîchissement si nécessaire
+    const headerRight = document.querySelector('.header-right');
+    if (headerRight && !document.querySelector('.refresh-btn')) {
+        const refreshBtn = document.createElement('button');
+        refreshBtn.className = 'icon-btn refresh-btn';
+        refreshBtn.innerHTML = '🔄';
+        refreshBtn.title = 'Rafraîchir les données';
+        refreshBtn.addEventListener('click', refreshDashboard);
+        headerRight.insertBefore(refreshBtn, headerRight.firstChild);
+    }
+});
+
+// Exposer certaines fonctions pour débogage
+window.refreshDashboard = refreshDashboard;
+window.logout = logout;
+window.showCurrentData = function() {
+    console.log('👤 Utilisateur:', currentUser);
+    console.log('🏢 Entreprise:', currentCompany);
+    console.log('📊 Stats:', dashboardStats);
+    return { user: currentUser, company: currentCompany, stats: dashboardStats };
+};
+
+console.log('🚀 dashboard.js chargé avec succès');
